@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>子樂中文默書挑戰 | WINGYEE 老師專屬教材</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        sportOrange: '#F97316',
+                        sportTeal: '#0D9488',
+                        sportGold: '#FACC15',
+                        sportBg: '#F4FBF9',
+                        ink: '#0F172A',
+                    },
+                    boxShadow: {
+                        'comic': '0 6px 0px #0F172A',
+                        'comic-sm': '0 4px 0px #0F172A',
+                        'comic-xs': '0 2px 0px #0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4FBF9;
+            background-image:
+                radial-gradient(#5EEAD4 2px, transparent 2px),
+                radial-gradient(#FDBA74 2px, transparent 2px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .comic-btn {
+            border: 3px solid #0F172A;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .comic-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px #0F172A !important;
+        }
+
+        .tian-zi-ge {
+            position: relative;
+            background-color: #FFFFFF;
+            border: 3px solid #F97316;
+            box-shadow: 0 4px 0 #0F172A;
+        }
+        .tian-zi-ge::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1.5px dashed #FDBA74;
+            pointer-events: none;
+        }
+        .tian-zi-ge::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            border-left: 1.5px dashed #FDBA74;
+            pointer-events: none;
+        }
+
+        .handwriting-canvas {
+            touch-action: none;
+            background-color: #FFFFFF;
+            border: 3px solid #F97316;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 0 #0F172A;
+            cursor: crosshair;
+        }
+
+        .card-mini-canvas {
+            touch-action: none;
+            background-color: #FFFFFF;
+            border: 2.5px solid #0F172A;
+            border-radius: 1rem;
+            box-shadow: 0 3px 0 #0F172A;
+            cursor: crosshair;
+        }
+
+        .scroll-pad-area {
+            max-height: 65vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0.75rem;
+            border: 2px dashed #0D9488;
+            border-radius: 1.25rem;
+            background-color: rgba(255, 255, 255, 0.75);
+        }
+
+        @keyframes barBounce {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1.25); }
+        }
+        .sound-bar {
+            animation: barBounce 0.8s ease-in-out infinite;
+        }
+        .sound-bar:nth-child(2) { animation-delay: 0.15s; }
+        .sound-bar:nth-child(3) { animation-delay: 0.3s; }
+        .sound-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        @keyframes trophyBounce {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        .trophy-bounce {
+            animation: trophyBounce 2.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+    <!-- 頂部通知氣泡 -->
+    <div id="toast-area" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+    <!-- 迷你浮動視窗（可隨時顯示／收合） -->
+    <div id="floating-mini-window" class="hidden fixed bottom-4 right-4 z-40 w-72 sm:w-80 bg-white border-3 border-ink rounded-3xl shadow-comic p-4 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-2">
+            <span class="text-xs font-black bg-yellow-300 text-ink px-2.5 py-0.5 rounded-full border border-ink">
+                迷你輔助視窗
+            </span>
+            <button type="button" onclick="toggleMiniWindow(false)" class="text-xs font-black bg-slate-100 hover:bg-rose-100 text-ink px-2 py-0.5 rounded-lg border border-ink">
+                收合
+            </button>
+        </div>
+        <div id="mini-win-unit-label" class="text-xs font-black text-teal-900"></div>
+        <div id="mini-win-char-info" class="text-xs font-bold text-slate-600 bg-teal-50 px-2.5 py-1.5 rounded-xl border border-teal-200"></div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="speakActiveContextText()" class="flex-1 comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink font-black py-1.5 rounded-xl shadow-comic-xs text-xs">
+                朗讀目前內容
+            </button>
+            <button type="button" onclick="togglePauseSpeech()" id="btn-mini-pause" class="comic-btn bg-amber-200 hover:bg-amber-300 text-ink font-black px-3 py-1.5 rounded-xl shadow-comic-xs text-xs">
+                暫停
+            </button>
+        </div>
+        <div class="text-[11px] font-bold text-slate-500 text-center">
+            提示：手寫區可上下捲動，逐格書寫更清晰。
+        </div>
+    </div>
+
+    <!-- ==================== 頂部運動主題橫幅（踢足球、打手球、跑步） ==================== -->
+    <header class="relative overflow-hidden bg-gradient-to-r from-orange-500 via-amber-500 to-teal-600 text-white border-b-4 border-ink shadow-md">
+        <!-- 跑道線條背景 -->
+        <svg class="absolute -top-4 -right-4 w-44 h-44 opacity-20 pointer-events-none" viewBox="0 0 140 140" fill="none">
+            <path d="M10 130 Q70 20 130 10 M25 130 Q82 32 130 25 M40 130 Q94 44 130 40" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+
+        <!-- 小學生運動插畫列：跑步、踢足球、打手球 -->
+        <div class="max-w-5xl mx-auto px-4 py-3.5 sm:py-4 relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-yellow-300 border-3 border-ink shadow-comic-sm flex items-center justify-center shrink-0 trophy-bounce select-none p-1">
+                    <!-- 跑步小學生圖示 -->
+                    <svg class="w-full h-full" viewBox="0 0 64 64" fill="none">
+                        <circle cx="38" cy="13" r="6.5" fill="#FDBA74" stroke="#0F172A" stroke-width="2.5"/>
+                        <path d="M35 12.5 Q39 7 44 10" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M23 27 L36 22 L43 34 L31 41 L19 53" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M36 22 L48 18 M31 41 L45 49" stroke="#0D9488" stroke-width="3.8" stroke-linecap="round"/>
+                        <path d="M24 27 L15 22" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="bg-yellow-300 text-ink text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-ink shadow-comic-xs">
+                            跑步 · 踢足球 · 打手球
+                        </span>
+                        <span class="bg-teal-950/75 text-yellow-200 text-xs font-bold px-2.5 py-0.5 rounded-full border border-white/30">
+                            小學三年級 · 子樂
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight mt-1 drop-shadow-[0_2px_0_rgba(15,23,42,0.85)]">
+                        子樂中文默書挑戰
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 右側運動徽章（踢足球＋打手球）＋能量星＋音效 -->
+            <div class="flex items-center gap-2 sm:gap-2.5 ml-auto sm:ml-0 flex-wrap">
+                <div class="hidden md:flex items-center gap-1.5 bg-white/95 border-2 border-ink rounded-2xl px-2.5 py-1 shadow-comic-xs" title="踢足球與打手球">
+                    <!-- 踢足球插畫 -->
+                    <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+                        <polygon points="24,16 30,21 27,29 21,29 18,21" fill="#0F172A"/>
+                        <path d="M24 8 V16 M30 21 L39 18 M27 29 L34 37 M21 29 L14 37 M18 21 L9 18" stroke="#0F172A" stroke-width="2"/>
+                    </svg>
+                    <!-- 打手球插畫 -->
+                    <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
+                        <circle cx="17" cy="12" r="5" fill="#FDBA74" stroke="#0F172A" stroke-width="2"/>
+                        <path d="M17 17 L19 29 L12 40 M19 29 L27 39 M18 21 L31 15" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="35" cy="13" r="5.5" fill="#F97316" stroke="#0F172A" stroke-width="2"/>
+                        <path d="M31.5 10.5 Q35 13 38.5 15.5" stroke="#0F172A" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <button onclick="toggleMiniWindow()" id="btn-mini-window" class="comic-btn bg-teal-200 hover:bg-teal-300 text-ink font-black px-3 py-2 rounded-2xl shadow-comic-sm text-xs sm:text-sm">
+                    迷你視窗
+                </button>
+
+                <div class="bg-yellow-300 text-ink px-3.5 py-1.5 rounded-2xl border-3 border-ink shadow-comic-sm flex items-center gap-2">
+                    <div class="leading-tight text-center">
+                        <div class="text-[10px] font-black uppercase text-amber-900">金牌能量星</div>
+                        <div class="text-base sm:text-lg font-black"><span id="header-star-count">0</span> 粒</div>
+                    </div>
+                </div>
+
+                <button onclick="toggleSfx()" id="btn-sfx" class="comic-btn bg-white text-ink font-black px-3 py-2 rounded-2xl shadow-comic-sm text-sm flex items-center gap-1" title="開關音效">
+                    <span id="sfx-text">音效開</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主操作區 ==================== -->
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-5 flex-1 flex flex-col gap-4 sm:gap-5">
+
+        <!-- 步驟 1：即將默書階段選擇 + 語音速度與篩選設定 -->
+        <section class="bg-white rounded-3xl border-3 border-ink shadow-comic p-4 sm:p-5 flex flex-col gap-4">
+
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="bg-orange-500 text-white font-black text-xs sm:text-sm px-3 py-1 rounded-full border-2 border-ink">
+                        科目：中文
+                    </span>
+                    <span class="text-xs sm:text-sm font-black text-slate-600">
+                        即將進行嘅中文默書：
+                    </span>
+                </div>
+                <span id="unit-meta-badge" class="text-xs font-black text-teal-900 bg-teal-100 px-3 py-1 rounded-full border border-teal-300">
+                    12月14日默 · 第11課 · 每錯字扣3分
+                </span>
+            </div>
+
+            <div id="unit-pills-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+            <div class="bg-teal-50/90 rounded-2xl border-2 border-teal-300 p-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="bg-yellow-300 border-2 border-ink text-ink font-black px-2.5 py-1.5 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1">
+                        <span>朗讀速度：</span>
+                        <select id="speech-rate-select" onchange="changeSpeechRate(this.value)" class="bg-transparent font-black text-ink outline-none cursor-pointer">
+                            <option value="0.1">0.1x</option>
+                            <option value="0.2">0.2x</option>
+                            <option value="0.3">0.3x</option>
+                            <option value="0.4">0.4x</option>
+                            <option value="0.5" selected>0.5x</option>
+                        </select>
+                    </label>
+
+                    <button type="button" onclick="togglePauseSpeech()" id="btn-pause-speech" class="comic-btn bg-amber-200 hover:bg-amber-300 text-ink font-black px-3 py-1.5 rounded-xl shadow-comic-xs text-xs sm:text-sm">
+                        暫停
+                    </button>
+
+                    <span class="bg-white border-2 border-ink text-ink font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                        粵語報讀
+                    </span>
+
+                    <select id="part-filter-select" onchange="changePartFilter(this.value)" class="bg-white border-2 border-ink rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-black text-ink outline-none">
+                        <option value="all">全部題目 (讀默詞語 + 課文)</option>
+                        <option value="A">只看 (一) 讀默詞語 (30分)</option>
+                        <option value="B">只看 (二) 讀默／背默課文 (70分)</option>
+                    </select>
+                </div>
+
+                <button onclick="toggleTrickyFilter()" id="btn-tricky-filter" class="comic-btn bg-white hover:bg-rose-100 text-rose-700 font-black px-3.5 py-1.5 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
+                    <span id="tricky-filter-label">難字／錯字急救區 (<span id="tricky-count-badge">0</span>)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 步驟 2：四大溫習模式切換欄 -->
+        <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3" aria-label="溫習模式">
+            <button onclick="switchMode('flashcards')" id="mode-btn-flashcards" class="comic-btn py-3 px-2 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-comic-sm bg-yellow-300 text-ink">
+                <span>温習字卡</span>
+            </button>
+            <button onclick="switchMode('dictation')" id="mode-btn-dictation" class="comic-btn py-3 px-2 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-comic-sm bg-white text-slate-600 hover:bg-teal-50">
+                <span>模擬真人報默</span>
+            </button>
+            <button onclick="switchMode('game')" id="mode-btn-game" class="comic-btn py-3 px-2 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-comic-sm bg-white text-slate-600 hover:bg-orange-50">
+                <span>手寫挑戰賽</span>
+            </button>
+            <button onclick="switchMode('notebook')" id="mode-btn-notebook" class="comic-btn py-3 px-2 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-comic-sm bg-white text-slate-600 hover:bg-rose-50">
+                <span>儲存紀錄</span>
+            </button>
+        </nav>
+
+        <!-- ==================== 模式 1：温習字卡 ==================== -->
+        <section id="panel-flashcards" class="flex flex-col gap-4">
+            <div class="bg-white rounded-2xl border-3 border-ink p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2.5 shadow-comic-sm">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="togglePeekMask()" id="btn-peek-mask" class="comic-btn bg-teal-100 hover:bg-teal-200 text-teal-950 font-black px-3.5 py-2 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
+                        <span id="peek-label">遮住考考自己</span>
+                    </button>
+                    <button onclick="toggleCardGhostGuide()" id="btn-card-ghost" class="comic-btn bg-amber-100 hover:bg-amber-200 text-amber-950 font-black px-3.5 py-2 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
+                        <span id="ghost-label">寫字底影：開</span>
+                    </button>
+                    <span class="text-xs font-bold text-slate-500 hidden lg:inline">課文手寫格已按字元數設定（第1次83格／第2次75格／第3次83格）</span>
+                </div>
+
+                <button onclick="readAllCardsInOrder()" class="comic-btn bg-orange-400 hover:bg-orange-500 text-ink font-black px-4 py-2 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>全部順序讀一次</span>
+                </button>
+            </div>
+
+            <div id="flashcards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== 模式 2：模擬真人報默 ==================== -->
+        <section id="panel-dictation" class="hidden flex flex-col gap-4">
+            <div class="bg-white rounded-3xl border-3 border-ink shadow-comic p-5 sm:p-7 flex flex-col items-center text-center">
+
+                <div class="w-full flex flex-wrap items-center justify-between gap-2.5 pb-4 mb-4 border-b-3 border-dashed border-slate-200">
+                    <span id="dict-counter-pill" class="bg-orange-500 text-white font-black px-3.5 py-1 rounded-full border-2 border-ink text-sm">
+                        第 1 / 10 題
+                    </span>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-black text-slate-600 flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-300">
+                            每題讀：
+                            <select id="dict-repeat-select" onchange="updateDictConfig()" class="bg-transparent font-black text-ink outline-none">
+                                <option value="2" selected>2 次</option>
+                                <option value="3">3 次</option>
+                            </select>
+                        </label>
+
+                        <label class="text-xs font-black text-slate-600 flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-300">
+                            寫字間隔：
+                            <select id="dict-interval-select" onchange="updateDictConfig()" class="bg-transparent font-black text-ink outline-none">
+                                <option value="6">6 秒</option>
+                                <option value="12" selected>12 秒</option>
+                                <option value="20">20 秒</option>
+                            </select>
+                        </label>
+
+                        <button onclick="toggleDictPaperCover()" id="btn-paper-cover" class="comic-btn bg-yellow-300 text-ink font-black px-3 py-1.5 rounded-xl shadow-comic-xs text-xs">
+                            默書紙遮蓋中
+                        </button>
+                    </div>
+                </div>
+
+                <div id="dict-stage-active" class="w-full max-w-xl flex flex-col items-center py-2">
+                    <div class="relative mb-3">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-teal-100 border-4 border-ink shadow-comic-sm flex items-center justify-center select-none overflow-hidden">
+                            <!-- 踢足球徽章 -->
+                            <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+                                <circle cx="32" cy="32" r="22" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+                                <polygon points="32,20 40,27 36,38 28,38 24,27" fill="#F97316" stroke="#0F172A" stroke-width="2"/>
+                                <path d="M32 10 V20 M40 27 L52 23 M36 38 L46 49 M28 38 L18 49 M24 27 L12 23" stroke="#0F172A" stroke-width="2.5"/>
+                            </svg>
+                        </div>
+                        <div id="dict-wave-badge" class="hidden absolute -bottom-2 left-1/2 -translate-x-1/2 bg-teal-700 text-white px-3 py-1 rounded-full border-2 border-ink flex items-center gap-1">
+                            <span class="w-1.5 h-3 bg-yellow-300 rounded-full sound-bar"></span>
+                            <span class="w-1.5 h-4 bg-yellow-300 rounded-full sound-bar"></span>
+                            <span class="w-1.5 h-3 bg-yellow-300 rounded-full sound-bar"></span>
+                            <span class="w-1.5 h-4 bg-yellow-300 rounded-full sound-bar"></span>
+                        </div>
+                    </div>
+
+                    <div id="dict-part-tag" class="text-xs font-black bg-teal-100 text-teal-900 px-3 py-0.5 rounded-full border border-teal-300 mb-2">
+                        (一) 讀默詞語
+                    </div>
+
+                    <h3 id="dict-main-prompt" class="text-xl sm:text-2xl font-black text-ink mb-2">
+                        子樂準備好默書簿同鉛筆未？撳掣開始啦
+                    </h3>
+
+                    <div id="dict-secret-box" class="w-full my-2 p-4 rounded-2xl bg-slate-100 border-3 border-dashed border-slate-400">
+                        <p id="dict-hidden-msg" class="text-sm sm:text-base font-black text-slate-500">
+                            題目已遮蓋（請專心聽粵語報讀並寫在默書簿上）
+                        </p>
+                        <p id="dict-revealed-word" class="hidden text-xl sm:text-2xl font-black text-ink leading-relaxed"></p>
+                    </div>
+
+                    <div id="dict-timer-wrap" class="hidden w-full max-w-xs my-2">
+                        <div class="text-xs font-black text-teal-800 mb-1">
+                            仲有 <span id="dict-sec-left">12</span> 秒寫字，之後自動讀下一題...
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full border-2 border-ink overflow-hidden">
+                            <div id="dict-timer-bar" class="h-full bg-teal-500 transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-3 w-full">
+                        <button onclick="speakCurrentDictItem()" class="comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink font-black px-6 py-3.5 rounded-2xl shadow-comic text-base sm:text-lg flex items-center gap-2">
+                            <span>報讀這一題</span>
+                        </button>
+
+                        <button onclick="togglePauseSpeech()" id="btn-dict-pause" class="comic-btn bg-amber-200 hover:bg-amber-300 text-ink font-black px-4 py-3.5 rounded-2xl shadow-comic text-base sm:text-lg">
+                            暫停
+                        </button>
+
+                        <button onclick="toggleAutoDictPlay()" id="btn-auto-dict-play" class="comic-btn bg-teal-400 hover:bg-teal-500 text-ink font-black px-5 py-3.5 rounded-2xl shadow-comic text-base sm:text-lg flex items-center gap-2">
+                            <span id="auto-play-text">自動連續報默</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-3 mt-5 pt-4 border-t-2 border-slate-200 w-full flex-wrap">
+                        <button onclick="stepDictItem(-1)" class="comic-btn bg-white hover:bg-slate-100 text-ink font-black px-4 py-2 rounded-xl shadow-comic-xs text-sm">
+                            上一題
+                        </button>
+                        <button onclick="stepDictItem(1)" class="comic-btn bg-white hover:bg-slate-100 text-ink font-black px-4 py-2 rounded-xl shadow-comic-xs text-sm">
+                            下一題
+                        </button>
+                        <button onclick="showDictCheckSheet()" class="comic-btn bg-orange-500 hover:bg-orange-600 text-white font-black px-4 py-2 rounded-xl shadow-comic-xs text-sm">
+                            默完核對答案
+                        </button>
+                    </div>
+                </div>
+
+                <div id="dict-stage-check" class="hidden w-full text-left">
+                    <div class="bg-yellow-100 border-3 border-ink rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-black text-ink">子樂完成報默啦！快啲對照答案：</h3>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700">如果有寫錯嘅字，撳一下「標記錯字」，可加入難字急救區。</p>
+                        </div>
+                        <button onclick="resetDictStage()" class="comic-btn bg-teal-400 text-ink font-black px-4 py-2 rounded-xl shadow-comic-xs text-sm">
+                            再報默一次
+                        </button>
+                    </div>
+                    <div id="dict-check-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 模式 3：手寫挑戰賽 ==================== -->
+        <section id="panel-game" class="hidden flex flex-col gap-4">
+            <div class="bg-white rounded-3xl border-3 border-ink shadow-comic p-4 sm:p-6 flex flex-col items-center">
+
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-3 border-dashed border-slate-200">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="game-progress-tag" class="bg-teal-700 text-white font-black px-3.5 py-1 rounded-full border-2 border-ink text-xs sm:text-sm">
+                            關卡 1 / 10
+                        </span>
+                        <span class="bg-yellow-300 text-ink font-black px-3 py-1 rounded-full border-2 border-ink text-xs sm:text-sm">
+                            本局得分：<span id="game-score-num">0</span> 星
+                        </span>
+                        <span id="game-pad-count-pill" class="hidden bg-orange-200 text-ink font-black px-3 py-1 rounded-full border-2 border-ink text-xs sm:text-sm">
+                            共 0 個手寫格
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleMiniWindow()" class="comic-btn bg-teal-200 hover:bg-teal-300 text-ink font-black px-3 py-1 rounded-xl shadow-comic-xs text-xs">
+                            迷你視窗
+                        </button>
+                        <div id="game-mode-badge" class="text-xs sm:text-sm font-black px-3 py-1 rounded-xl bg-orange-100 border-2 border-ink text-ink">
+                            純聽粵語手寫
+                        </div>
+                    </div>
+                </div>
+
+                <div id="game-play-area" class="w-full flex flex-col items-center">
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 mb-4">
+                        <button onclick="speakCurrentGameItem()" class="comic-btn px-6 py-3 rounded-2xl bg-gradient-to-b from-yellow-300 to-amber-400 shadow-comic-sm flex items-center justify-center gap-2">
+                            <span class="text-base sm:text-lg font-black text-ink">聽粵語發音（點我重播）</span>
+                        </button>
+                        <button type="button" onclick="togglePauseSpeech()" id="btn-game-pause" class="comic-btn px-4 py-3 rounded-2xl bg-amber-200 hover:bg-amber-300 shadow-comic-xs text-base font-black text-ink">
+                            暫停
+                        </button>
+                    </div>
+
+                    <div id="game-chinese-handwriting-mode" class="w-full flex flex-col items-center gap-4">
+                        <div id="chinese-writing-canvases" class="scroll-pad-area w-full flex flex-wrap items-center justify-center gap-3"></div>
+
+                        <div class="flex flex-wrap justify-center gap-3 w-full mt-1">
+                            <button type="button" onclick="clearAllChineseCanvases()" class="comic-btn bg-slate-200 hover:bg-slate-300 text-ink font-black px-5 py-3 rounded-2xl shadow-comic-xs text-sm sm:text-base">
+                                清除重寫
+                            </button>
+                            <button type="button" onclick="revealChineseSelfCheck()" class="comic-btn bg-teal-400 hover:bg-teal-500 text-ink font-black px-7 py-3 rounded-2xl shadow-comic text-base sm:text-lg">
+                                寫完對照答案
+                            </button>
+                        </div>
+
+                        <div id="chinese-self-check-box" class="hidden w-full max-w-2xl mt-2 p-4 rounded-2xl bg-yellow-50 border-3 border-ink text-center">
+                            <div class="text-xs font-black text-slate-500 mb-1">參考答案</div>
+                            <div id="chinese-answer-display" class="text-xl sm:text-2xl font-black text-ink leading-relaxed mb-3"></div>
+                            <div class="flex flex-wrap justify-center gap-2.5">
+                                <button type="button" onclick="recordChineseResult(true)" class="comic-btn bg-emerald-400 text-ink font-black px-5 py-2 rounded-xl shadow-comic-xs text-sm">
+                                    寫啱咗 (+1 星)
+                                </button>
+                                <button type="button" onclick="recordChineseResult(false)" class="comic-btn bg-rose-500 text-white font-black px-5 py-2 rounded-xl shadow-comic-xs text-sm">
+                                    寫錯／未識
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="game-feedback-banner" class="hidden w-full max-w-2xl mt-5 p-4 rounded-2xl border-3 border-ink text-center shadow-comic-sm">
+                        <h4 id="fb-heading" class="text-lg sm:text-xl font-black"></h4>
+                        <p id="fb-subtext" class="text-sm sm:text-base font-bold mt-1"></p>
+                        <button onclick="nextGameQuestion()" id="btn-game-next" class="comic-btn mt-3 bg-teal-700 text-white font-black px-6 py-2.5 rounded-xl shadow-comic-xs text-sm sm:text-base">
+                            下一關
+                        </button>
+                    </div>
+                </div>
+
+                <div id="game-victory-area" class="hidden w-full max-w-xl flex flex-col items-center text-center py-3">
+                    <span class="bg-orange-500 text-white text-xs font-black px-3 py-1 rounded-full border-2 border-ink mb-2">
+                        運動小健將榮譽榜
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-ink">子樂完成挑戰啦</h3>
+
+                    <div class="my-4 bg-yellow-200 border-3 border-ink rounded-3xl p-4 w-full flex justify-around items-center shadow-comic-sm">
+                        <div>
+                            <div class="text-xs font-black text-amber-900">答對題數</div>
+                            <div id="victory-score" class="text-3xl font-black text-ink">10 / 10</div>
+                        </div>
+                        <div class="h-10 w-1 bg-ink/20 rounded-full"></div>
+                        <div>
+                            <div class="text-xs font-black text-amber-900">獲得能量星</div>
+                            <div id="victory-stars" class="text-3xl font-black text-orange-600">+10 星</div>
+                        </div>
+                    </div>
+
+                    <p id="victory-praise" class="text-base font-black text-ink bg-teal-200 border-2 border-ink rounded-2xl px-4 py-3 mb-5 w-full"></p>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="startGame(true)" id="btn-retry-missed" class="hidden comic-btn bg-rose-500 text-white font-black px-5 py-3 rounded-2xl shadow-comic-sm text-sm sm:text-base">
+                            只重練剛才錯題
+                        </button>
+                        <button onclick="startGame(false)" class="comic-btn bg-yellow-300 text-ink font-black px-5 py-3 rounded-2xl shadow-comic-sm text-sm sm:text-base">
+                            再玩一次全部關卡
+                        </button>
+                        <button onclick="switchMode('notebook')" class="comic-btn bg-teal-600 text-white font-black px-5 py-3 rounded-2xl shadow-comic-sm text-sm sm:text-base">
+                            查看儲存紀錄
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 模式 4：儲存紀錄 ==================== -->
+        <section id="panel-notebook" class="hidden flex flex-col gap-4">
+            <div id="records-lock-gate" class="bg-white rounded-3xl border-3 border-ink shadow-comic p-6 sm:p-8 flex flex-col items-center text-center gap-3">
+                <span class="bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full border-2 border-ink">
+                    專區保護
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black text-ink">儲存紀錄（學生使用時間與答題紀錄）</h2>
+                <form onsubmit="unlockRecordsPanel(event)" class="flex flex-wrap items-center justify-center gap-2.5 mt-2 w-full max-w-sm">
+                    <input type="password" id="records-pwd-input" inputmode="numeric" maxlength="10" placeholder="請輸入密碼..." class="flex-1 min-w-[140px] text-center text-lg font-black text-ink bg-yellow-50 border-3 border-ink rounded-2xl px-4 py-2.5 outline-none focus:bg-white">
+                    <button type="submit" class="comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink font-black px-5 py-2.5 rounded-2xl shadow-comic-xs text-sm sm:text-base">
+                        解鎖查看
+                    </button>
+                </form>
+            </div>
+
+            <div id="records-unlocked-content" class="hidden flex flex-col gap-4">
+                <div class="bg-white rounded-3xl border-3 border-ink shadow-comic p-5 sm:p-6 flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-3 border-dashed border-slate-200 pb-4">
+                        <div>
+                            <span class="bg-yellow-300 text-ink text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-ink">
+                                已解鎖 · 儲存紀錄檢視模式
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-black text-ink mt-1">子樂中文默書使用時間與答題紀錄</h2>
+                            <p class="text-xs sm:text-sm font-bold text-slate-600">自動紀錄每次開啟網頁的使用時長，以及所有答對／答錯題目明細。</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="copyRecordsReport()" class="comic-btn bg-teal-400 hover:bg-teal-500 text-ink font-black px-4 py-2.5 rounded-2xl shadow-comic-xs text-xs sm:text-sm">
+                                複製紀錄報告
+                            </button>
+                            <button onclick="lockRecordsPanel()" class="comic-btn bg-slate-200 hover:bg-slate-300 text-ink font-black px-3.5 py-2.5 rounded-2xl shadow-comic-xs text-xs sm:text-sm">
+                                重新上鎖
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="bg-teal-50 border-2 border-ink rounded-2xl p-3 text-center">
+                            <div class="text-xs font-black text-teal-950">累積使用總時間</div>
+                            <div id="stat-total-duration" class="text-lg sm:text-xl font-black text-ink mt-1">0 分 0 秒</div>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-ink rounded-2xl p-3 text-center">
+                            <div class="text-xs font-black text-amber-900">登入練習次數</div>
+                            <div id="stat-session-count" class="text-lg sm:text-xl font-black text-ink mt-1">0 次</div>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-ink rounded-2xl p-3 text-center">
+                            <div class="text-xs font-black text-emerald-900">累積答對題數</div>
+                            <div id="stat-correct-count" class="text-lg sm:text-xl font-black text-emerald-700 mt-1">0 題</div>
+                        </div>
+                        <div class="bg-rose-50 border-2 border-ink rounded-2xl p-3 text-center">
+                            <div class="text-xs font-black text-rose-900">累積答錯題數</div>
+                            <div id="stat-wrong-count" class="text-lg sm:text-xl font-black text-rose-600 mt-1">0 題</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 border-2 border-amber-300 rounded-2xl p-3.5">
+                        <div class="text-xs font-black text-amber-900 mb-1">紀錄摘要預覽：</div>
+                        <pre id="report-preview" class="whitespace-pre-wrap font-sans text-xs sm:text-sm font-bold text-ink leading-relaxed"></pre>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border-3 border-ink shadow-comic p-5 sm:p-6 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-black text-teal-950">學生使用時間紀錄 (<span id="session-log-count">0</span>)</h3>
+                        <button onclick="clearUsageSessions()" class="text-xs font-bold text-slate-400 hover:text-rose-600 underline">
+                            清空時間紀錄
+                        </button>
+                    </div>
+                    <div id="usage-sessions-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl border-3 border-ink shadow-comic p-5 sm:p-6 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-ink">答對／答錯作答紀錄 (<span id="answer-log-count">0</span>)</h3>
+                        <div class="flex items-center gap-2">
+                            <select id="answer-log-filter" onchange="renderRecordsPanel()" class="bg-slate-50 border-2 border-ink rounded-xl px-2.5 py-1 text-xs font-black text-ink outline-none">
+                                <option value="all">顯示全部作答</option>
+                                <option value="correct">只看答對</option>
+                                <option value="wrong">只看答錯</option>
+                            </select>
+                            <button onclick="clearAnswerLogs()" class="text-xs font-bold text-slate-400 hover:text-rose-600 underline">
+                                清空作答紀錄
+                            </button>
+                        </div>
+                    </div>
+                    <div id="answer-records-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 新增補充字詞到目前單元 ==================== -->
+        <section class="bg-teal-50 rounded-3xl border-3 border-ink shadow-comic p-5 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-black text-teal-950">
+                    新增補充字詞到目前單元
+                </h3>
+                <button type="button" id="btn-lock-custom-panel" onclick="lockCustomWordPanel()" class="hidden comic-btn bg-white hover:bg-slate-100 text-ink font-black px-3 py-1 rounded-xl shadow-comic-xs text-xs">
+                    上鎖補充區
+                </button>
+            </div>
+
+            <form id="custom-word-lock-form" onsubmit="unlockCustomWordPanel(event)" class="flex flex-wrap items-center gap-2.5">
+                <input type="password" id="custom-word-pwd-input" inputmode="numeric" maxlength="10" placeholder="請輸入密碼..." class="flex-1 min-w-[200px] bg-white border-2 border-ink rounded-xl px-3.5 py-2.5 text-sm font-black text-ink outline-none">
+                <button type="submit" class="comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink font-black py-2.5 px-5 rounded-xl shadow-comic-xs text-sm">
+                    輸入密碼解鎖
+                </button>
+            </form>
+
+            <form id="custom-word-action-form" onsubmit="addCustomItemToCurrentUnit(event)" class="hidden grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <select id="custom-part-select" class="bg-white border-2 border-ink rounded-xl px-3 py-2.5 text-sm font-black text-ink">
+                    <option value="A">(一) 讀默詞語</option>
+                    <option value="B">(二) 讀默／背默課文</option>
+                </select>
+                <input type="text" id="custom-word-input" placeholder="輸入補充詞語或句子..." class="sm:col-span-2 bg-white border-2 border-ink rounded-xl px-3 py-2.5 text-sm font-black text-ink outline-none">
+                <button type="submit" class="comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink font-black py-2.5 px-4 rounded-xl shadow-comic-xs text-sm">
+                    加入範圍
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="max-w-5xl mx-auto px-4 mt-8 text-center text-xs sm:text-sm font-bold text-slate-500">
+        <p>專屬為小學三年級子樂製作 · 跑步 · 踢足球 · 打手球 · 子樂中文默書挑戰</p>
+    </footer>
+
+    <script>
+        const TEACHER_PASSWORD = '0000';
+
+        // 課文逐字及標點核對：第1次 83 字元、第2次 75 字元、第3次 83 字元
+        const INITIAL_UNITS = [
+            {
+                id: 'chi_round_1',
+                shortName: '第1次（12月14日默）',
+                deadlineStr: '2026-12-14',
+                meta: '12月14日默 · 第11課 · 詞語30分 / 課文70分 · 每錯字扣3分',
+                items: [
+                    { id: 'r1_1', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '胡鬧', note: '月字旁「胡」，注意右邊結構' },
+                    { id: 'r1_2', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '戴上', note: '注意「戴」字斜勾與戈字旁' },
+                    { id: 'r1_3', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '掃帚', note: '提手旁「掃」，注意「帚」筆畫' },
+                    { id: 'r1_4', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '灰塵', note: '小土為「塵」' },
+                    { id: 'r1_5', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '披上', note: '提手旁加「皮」' },
+                    { id: 'r1_6', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '高聲', note: '聲字上方係士字頭' },
+                    { id: 'r1_7', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '辦法', note: '三點水「法」' },
+                    { id: 'r1_8', part: 'A', label: '(一) 讀默詞語 · 第11課', text: '驚喜', note: '馬字旁「驚」，注意左中右結構' },
+                    {
+                        id: 'r1_9',
+                        part: 'B',
+                        label: '(二) 讀默課文 · 第11課第5段',
+                        text: '慧娟學姐姐，自己疊被子和收拾房間；慧娟學媽媽，到廚房洗菜和洗碗筷；慧娟學外婆，拿起掃帚，把客廳的灰塵全部掃乾淨。媽媽驚喜地說：「啊，慧娟會做那麼多事，是個大孩子了！」',
+                        note: '共83個字元（83個手寫版）；含6個逗號「，」、1個分號「；」、1個句號「。」、1個冒號「：」、1個前引號「「」、1個感嘆號「！」、1個後引號「」；「慧娟」共4個專名號'
+                    }
+                ]
+            },
+            {
+                id: 'chi_round_2',
+                shortName: '第2次（1月22日默）',
+                deadlineStr: '2027-01-22',
+                meta: '1月22日默 · 第14、15課 · 詞語30分 / 課文70分 · 每錯字扣3分',
+                items: [
+                    { id: 'r2_1', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '究竟', note: '「究」字下面係九，「竟」字下面係兒' },
+                    { id: 'r2_2', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '請教', note: '言字旁「請」，孝字頭加反文旁「教」' },
+                    { id: 'r2_3', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '鋒利', note: '金字旁「鋒」' },
+                    { id: 'r2_4', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '得意忘形', note: '四字詞語，注意「忘」同「形」' },
+                    { id: 'r2_5', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '大言不慚', note: '豎心旁「慚」' },
+                    { id: 'r2_6', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '自相矛盾', note: '矛字有勾，盾字裏面係目' },
+                    { id: 'r2_7', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '堅固', note: '古字加口為「固」' },
+                    { id: 'r2_8', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '結實', note: '絞絲旁「結」' },
+                    { id: 'r2_9', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '七嘴八舌', note: '「嘴」字右邊係角字加此' },
+                    { id: 'r2_10', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '蹲', note: '足字旁加「尊」' },
+                    { id: 'r2_11', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '解決', note: '兩點水「決」' },
+                    { id: 'r2_12', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '半信半疑', note: '注意「疑」字筆順' },
+                    { id: 'r2_13', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '掏', note: '提手旁加「缶」' },
+                    { id: 'r2_14', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '挽起', note: '提手旁加「免」' },
+                    { id: 'r2_15', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '趴', note: '足字旁加「八」' },
+                    { id: 'r2_16', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '一撥', note: '提手旁加「發」' },
+                    {
+                        id: 'r2_17',
+                        part: 'B',
+                        label: '(二) 讀默課文 · 第15課第3-4段節錄',
+                        text: '一個小朋友挽起衣袖，趴在洞口，伸手到樹洞裏掏。樹洞很深，摸不到底。怎麼辦呢？這時，另一個小朋友拿來了一根細細長長的竹竿。他把竹竿插到洞裏，使勁地撥着。',
+                        note: '共75個字元（75個手寫版）；含5個逗號「，」、3個句號「。」、1個問號「？」；注意原文「裏」字'
+                    }
+                ]
+            },
+            {
+                id: 'chi_round_3',
+                shortName: '第3次（2月19日默）',
+                deadlineStr: '2027-02-19',
+                meta: '2月19日默 · 第1、6課 · 詞語30分 / 背默課文70分 · 每錯字扣3分',
+                items: [
+                    { id: 'r3_1', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '夜幕低垂', note: '草字頭加莫為「幕」，注意「垂」筆順' },
+                    { id: 'r3_2', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '異口同聲', note: '「異」字上下結構' },
+                    { id: 'r3_3', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '陽光普照', note: '日字底「照」' },
+                    { id: 'r3_4', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '雄偉壯麗', note: '「偉」單人旁，「壯」士字旁' },
+                    { id: 'r3_5', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '引以為傲', note: '注意「傲」字右邊係反文旁' },
+                    { id: 'r3_6', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '燦爛奪目', note: '火字旁「燦」「爛」，「奪」字大字頭' },
+                    { id: 'r3_7', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '濛濛細雨', note: '兩個「濛」都係三點水' },
+                    { id: 'r3_8', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '貧窮', note: '分字加貝為「貧」，穴字頭加力為「窮」' },
+                    { id: 'r3_9', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '承諾', note: '言字旁「諾」' },
+                    { id: 'r3_10', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '鍍上', note: '金字旁加「度」' },
+                    { id: 'r3_11', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '遵守', note: '「遵」走之底，「守」寶蓋頭' },
+                    { id: 'r3_12', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '滋味', note: '口字旁「滋」' },
+                    { id: 'r3_13', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '體驗', note: '馬字旁「驗」' },
+                    { id: 'r3_14', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '保證', note: '言字旁「證」' },
+                    { id: 'r3_15', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '堅持', note: '「堅」下面係土，「持」提手旁加寺' },
+                    { id: 'r3_16', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '寶貴', note: '寶蓋頭加玉加貝為「寶」' },
+                    { id: 'r3_17', part: 'A', label: '(一) 讀默詞語 · 第1、6課', text: '意義', note: '注意「義」字上面係羊字頭' },
+                    {
+                        id: 'r3_18',
+                        part: 'B',
+                        label: '(二) 背默課文 · 第6課第9-10段',
+                        text: '八小時內只能喝水和果汁，到了下午，明強肚子餓得咕咕叫，但是他心裏想着饑餓的非洲小朋友，便堅持不吃東西。這八小時，使明強懂得了要珍惜眼前的幸福生活，更要愛惜寶貴的糧食。',
+                        note: '共83個字元（83個手寫版）；含6個逗號「，」、2個句號「。」；「明強」2個專名號、「非洲」1個專名號；注意原文「裏」與「饑餓」字形'
+                    }
+                ]
+            }
+        ];
+
+        function isUnitExpired(unit) {
+            if (!unit.deadlineStr) return false;
+            const [y, m, d] = unit.deadlineStr.split('-').map(Number);
+            const endOfDay = new Date(y, m - 1, d, 23, 59, 59, 999);
+            return Date.now() > endOfDay.getTime();
+        }
+
+        function getUpcomingUnits() {
+            const active = state.units.filter(u => !isUnitExpired(u));
+            return active.length > 0 ? active : [state.units[state.units.length - 1]];
+        }
+
+        // 小學生常見運動插畫：0 = 跑步、1 = 踢足球、2 = 打手球
+        function getSportSvgForItem(item, idx = 0) {
+            const sportKind = idx % 3;
+            if (sportKind === 0) {
+                // 跑步小學生
+                return `
+                    <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64" fill="none" title="跑步">
+                        <circle cx="32" cy="32" r="26" fill="#FFEDD5" stroke="#0F172A" stroke-width="2.5"/>
+                        <circle cx="38" cy="15" r="5.5" fill="#FDBA74" stroke="#0F172A" stroke-width="2.2"/>
+                        <path d="M24 28 L36 23 L42 34 L31 41 L20 51" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M36 23 L47 19 M31 41 L44 48" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                `;
+            }
+            if (sportKind === 1) {
+                // 踢足球
+                return `
+                    <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64" fill="none" title="踢足球">
+                        <circle cx="32" cy="32" r="26" fill="#CCFBF1" stroke="#0F172A" stroke-width="2.5"/>
+                        <circle cx="24" cy="17" r="5" fill="#FDBA74" stroke="#0F172A" stroke-width="2.2"/>
+                        <path d="M24 22 L25 35 L17 47 M25 35 L33 43 M24 26 L14 32" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="42" cy="43" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
+                        <circle cx="42" cy="43" r="3" fill="#0F172A"/>
+                    </svg>
+                `;
+            }
+            // 打手球
+            return `
+                <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64" fill="none" title="打手球">
+                    <circle cx="32" cy="32" r="26" fill="#FEF9C3" stroke="#0F172A" stroke-width="2.5"/>
+                    <circle cx="22" cy="17" r="5" fill="#FDBA74" stroke="#0F172A" stroke-width="2.2"/>
+                    <path d="M22 22 L24 35 L16 47 M24 35 L33 46 M23 26 L36 19" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="43" cy="17" r="7" fill="#0D9488" stroke="#0F172A" stroke-width="2.5"/>
+                    <path d="M39 14 Q43 17 47 20" stroke="#FFFFFF" stroke-width="1.8"/>
+                </svg>
+            `;
+        }
+
+        let state = {
+            units: JSON.parse(JSON.stringify(INITIAL_UNITS)),
+            unitId: 'chi_round_1',
+            partFilter: 'all',
+            onlyTricky: false,
+            mode: 'flashcards',
+            speechRate: 0.5,
+            isPaused: false,
+            sfxOn: true,
+            stars: 0,
+            trickyIds: [],
+            peekMask: false,
+            cardGhostGuide: true,
+            openPracticeCardId: null,
+            cardPracticeScores: {},
+            recordsUnlocked: false,
+            customWordUnlocked: false,
+            totalUsageSeconds: 0,
+            usageSessions: [],
+            answerLogs: []
+        };
+
+        let currentSessionStartMs = Date.now();
+        let currentSessionId = null;
+
+        let dictState = {
+            items: [],
+            index: 0,
+            repeat: 2,
+            interval: 12,
+            coverPaper: true,
+            isPlaying: false,
+            timerId: null
+        };
+
+        let gameState = {
+            items: [],
+            index: 0,
+            score: 0,
+            answered: false,
+            missedItems: []
+        };
+
+        let voices = [];
+        let speechRunId = 0;
+        let lastSpokenText = '';
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedProgress();
+            ensureValidUpcomingUnit();
+            startUsageSessionTracking();
+            initSpeechVoices();
+            renderAll();
+            updateMiniWindowInfo();
+        });
+
+        function ensureValidUpcomingUnit() {
+            const upcoming = getUpcomingUnits();
+            if (!upcoming.some(u => u.id === state.unitId)) {
+                state.unitId = upcoming[0].id;
+            }
+        }
+
+        function formatDateTimeStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+        }
+
+        function formatDurationText(totalSec) {
+            const sec = Math.max(0, Math.floor(totalSec));
+            const hrs = Math.floor(sec / 3600);
+            const mins = Math.floor((sec % 3600) / 60);
+            const remSec = sec % 60;
+            if (hrs > 0) return `${hrs} 小時 ${mins} 分 ${remSec} 秒`;
+            return `${mins} 分 ${remSec} 秒`;
+        }
+
+        function startUsageSessionTracking() {
+            currentSessionStartMs = Date.now();
+            currentSessionId = `sess_${currentSessionStartMs}`;
+            state.usageSessions.unshift({
+                id: currentSessionId,
+                startTimeStr: formatDateTimeStr(new Date(currentSessionStartMs)),
+                durationSec: 0
+            });
+            if (state.usageSessions.length > 100) state.usageSessions.length = 100;
+            saveProgress();
+
+            setInterval(() => {
+                if (document.hidden) return;
+                state.totalUsageSeconds += 5;
+                const sess = state.usageSessions.find(s => s.id === currentSessionId);
+                if (sess) {
+                    sess.durationSec += 5;
+                }
+                saveProgress();
+                if (state.mode === 'notebook' && state.recordsUnlocked) {
+                    renderRecordsPanel();
+                }
+            }, 5000);
+        }
+
+        function recordStudentAnswer(item, isCorrect, userAnswer = '') {
+            const unit = getCurrentUnit();
+            state.answerLogs.unshift({
+                id: `ans_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                timeStr: formatDateTimeStr(new Date()),
+                unitName: unit.shortName,
+                text: item.text,
+                userAnswer: userAnswer,
+                isCorrect: !!isCorrect
+            });
+            if (state.answerLogs.length > 300) state.answerLogs.length = 300;
+            saveProgress();
+        }
+
+        function loadSavedProgress() {
+            try {
+                const raw = localStorage.getItem('zile_p3_sport_chi_v6');
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (typeof saved.stars === 'number') state.stars = saved.stars;
+                    if (Array.isArray(saved.trickyIds)) state.trickyIds = saved.trickyIds;
+                    if (typeof saved.totalUsageSeconds === 'number') state.totalUsageSeconds = saved.totalUsageSeconds;
+                    if (Array.isArray(saved.usageSessions)) state.usageSessions = saved.usageSessions;
+                    if (Array.isArray(saved.answerLogs)) state.answerLogs = saved.answerLogs;
+                    if (saved.cardPracticeScores && typeof saved.cardPracticeScores === 'object') {
+                        state.cardPracticeScores = saved.cardPracticeScores;
+                    }
+                    if (saved.customItems) {
+                        Object.keys(saved.customItems).forEach(uId => {
+                            const unit = state.units.find(u => u.id === uId);
+                            if (unit) {
+                                saved.customItems[uId].forEach(ci => {
+                                    if (!unit.items.some(x => x.id === ci.id)) {
+                                        unit.items.push(ci);
+                                    }
+                                });
+                            }
+                        });
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try {
+                const customItems = {};
+                state.units.forEach(u => {
+                    const extras = u.items.filter(it => it.isCustom);
+                    if (extras.length) customItems[u.id] = extras;
+                });
+                localStorage.setItem('zile_p3_sport_chi_v6', JSON.stringify({
+                    stars: state.stars,
+                    trickyIds: state.trickyIds,
+                    totalUsageSeconds: state.totalUsageSeconds,
+                    usageSessions: state.usageSessions,
+                    answerLogs: state.answerLogs,
+                    cardPracticeScores: state.cardPracticeScores,
+                    customItems
+                }));
+            } catch (e) {}
+        }
+
+        function getCurrentUnit() {
+            const upcoming = getUpcomingUnits();
+            return upcoming.find(u => u.id === state.unitId) || upcoming[0];
+        }
+
+        function getFilteredItems() {
+            const unit = getCurrentUnit();
+            let list = [...unit.items];
+            if (state.partFilter !== 'all') {
+                list = list.filter(it => it.part === state.partFilter);
+            }
+            if (state.onlyTricky) {
+                list = list.filter(it => state.trickyIds.includes(it.id));
+            }
+            return list;
+        }
+
+        function initSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const load = () => { voices = window.speechSynthesis.getVoices(); };
+            load();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = load;
+            }
+        }
+
+        function pickCantoneseVoice() {
+            if (!voices.length && 'speechSynthesis' in window) {
+                voices = window.speechSynthesis.getVoices();
+            }
+            return voices.find(v => v.lang.includes('HK') || v.name.includes('Cantonese') || v.name.includes('Sinji'))
+                || voices.find(v => v.lang.includes('TW'))
+                || voices.find(v => v.lang.startsWith('zh'))
+                || null;
+        }
+
+        function syncPauseButtonsUI() {
+            const label = state.isPaused ? '繼續' : '暫停';
+            ['btn-pause-speech', 'btn-dict-pause', 'btn-game-pause', 'btn-mini-pause'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = label;
+            });
+        }
+
+        function togglePauseSpeech() {
+            if (!('speechSynthesis' in window)) return;
+            if (!state.isPaused) {
+                state.isPaused = true;
+                try {
+                    window.speechSynthesis.pause();
+                } catch (e) {}
+                syncPauseButtonsUI();
+                showToast('已暫停粵語朗讀');
+            } else {
+                state.isPaused = false;
+                try {
+                    if (window.speechSynthesis.paused) {
+                        window.speechSynthesis.resume();
+                    } else if (lastSpokenText) {
+                        speakItem(lastSpokenText, 1);
+                    }
+                } catch (e) {
+                    if (lastSpokenText) speakItem(lastSpokenText, 1);
+                }
+                syncPauseButtonsUI();
+                showToast('已繼續粵語朗讀');
+            }
+        }
+
+        function speakItem(text, times = 1, onDone = null, onEach = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('瀏覽器不支援語音朗讀，建議用 Safari 或 Chrome', 'error');
+                if (onDone) onDone();
+                return;
+            }
+
+            state.isPaused = false;
+            syncPauseButtonsUI();
+            lastSpokenText = text;
+
+            speechRunId++;
+            const runId = speechRunId;
+            window.speechSynthesis.cancel();
+
+            const rate = Math.max(0.1, Math.min(1.0, Number(state.speechRate) || 0.5));
+            let count = 0;
+
+            function nextSpeak() {
+                if (runId !== speechRunId) return;
+                if (count >= times) {
+                    if (onDone) onDone();
+                    return;
+                }
+                count++;
+                if (onEach) onEach(count, times);
+
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'zh-HK';
+                utter.rate = rate;
+                utter.pitch = 1.05;
+                const v = pickCantoneseVoice();
+                if (v) utter.voice = v;
+
+                utter.onend = () => {
+                    if (runId !== speechRunId) return;
+                    if (count < times) {
+                        setTimeout(nextSpeak, 750);
+                    } else if (onDone) {
+                        onDone();
+                    }
+                };
+                utter.onerror = () => {
+                    if (runId === speechRunId && onDone) onDone();
+                };
+
+                window.speechSynthesis.speak(utter);
+            }
+
+            nextSpeak();
+        }
+
+        function stopAudioAndTimers() {
+            speechRunId++;
+            state.isPaused = false;
+            syncPauseButtonsUI();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (dictState.timerId) {
+                clearInterval(dictState.timerId);
+                dictState.timerId = null;
+            }
+            dictState.isPlaying = false;
+            updateDictPlayBtnUI();
+            const wave = document.getElementById('dict-wave-badge');
+            if (wave) wave.classList.add('hidden');
+        }
+
+        function toggleMiniWindow(forceState = null) {
+            const win = document.getElementById('floating-mini-window');
+            if (!win) return;
+            const shouldShow = forceState !== null ? forceState : win.classList.contains('hidden');
+            win.classList.toggle('hidden', !shouldShow);
+            updateMiniWindowInfo();
+        }
+
+        function updateMiniWindowInfo() {
+            const unit = getCurrentUnit();
+            const unitLabel = document.getElementById('mini-win-unit-label');
+            const charInfo = document.getElementById('mini-win-char-info');
+            if (unitLabel) unitLabel.textContent = `${unit.shortName} · 速度 ${state.speechRate}x`;
+
+            if (state.mode === 'game' && gameState.items[gameState.index]) {
+                const it = gameState.items[gameState.index];
+                const len = Array.from(it.text).length;
+                if (charInfo) charInfo.textContent = `手寫挑戰賽：共 ${len} 個手寫格`;
+            } else if (state.mode === 'flashcards' && state.openPracticeCardId) {
+                const it = getFilteredItems().find(x => x.id === state.openPracticeCardId);
+                if (it && charInfo) {
+                    const len = Array.from(it.text).length;
+                    charInfo.textContent = `温習字卡寫字練習：共 ${len} 個手寫格`;
+                }
+            } else if (charInfo) {
+                charInfo.textContent = `課文手寫格：第1次83格／第2次75格／第3次83格`;
+            }
+        }
+
+        function speakActiveContextText() {
+            if (state.mode === 'game' && gameState.items[gameState.index]) {
+                speakItem(gameState.items[gameState.index].text, 1);
+            } else if (state.mode === 'dictation' && dictState.items[dictState.index]) {
+                speakItem(dictState.items[dictState.index].text, 1);
+            } else if (state.openPracticeCardId) {
+                const it = getFilteredItems().find(x => x.id === state.openPracticeCardId);
+                if (it) speakItem(it.text, 1);
+            } else {
+                const first = getFilteredItems()[0];
+                if (first) speakItem(first.text, 1);
+            }
+        }
+
+        let audioCtx = null;
+        function playSfx(kind) {
+            if (!state.sfxOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+
+                if (kind === 'pop') {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sine';
+                    o.frequency.setValueAtTime(620, now);
+                    o.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                    g.gain.setValueAtTime(0.14, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now); o.stop(now + 0.1);
+                } else if (kind === 'win') {
+                    [587.33, 783.99, 1046.5].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + i * 0.09);
+                        g.gain.setValueAtTime(0.18, now + i * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.4);
+                        o.connect(g); g.connect(audioCtx.destination);
+                        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.4);
+                    });
+                } else if (kind === 'oops') {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sawtooth';
+                    o.frequency.setValueAtTime(240, now);
+                    o.frequency.linearRampToValueAtTime(180, now + 0.25);
+                    g.gain.setValueAtTime(0.12, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now); o.stop(now + 0.28);
+                }
+            } catch (e) {}
+        }
+
+        function addHeroStars(amount) {
+            state.stars += amount;
+            saveProgress();
+            document.getElementById('header-star-count').textContent = state.stars;
+        }
+
+        function renderAll() {
+            ensureValidUpcomingUnit();
+            document.getElementById('header-star-count').textContent = state.stars;
+            document.getElementById('tricky-count-badge').textContent = state.trickyIds.length;
+
+            const upcomingUnits = getUpcomingUnits();
+            const currentUnit = getCurrentUnit();
+            document.getElementById('unit-meta-badge').textContent = currentUnit.meta;
+
+            const pillsContainer = document.getElementById('unit-pills-container');
+            pillsContainer.className = upcomingUnits.length === 1
+                ? 'grid grid-cols-1 gap-2.5'
+                : upcomingUnits.length === 2
+                    ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
+                    : 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
+
+            pillsContainer.innerHTML = upcomingUnits.map(u => {
+                const active = u.id === currentUnit.id;
+                return `
+                    <button onclick="selectUnit('${u.id}')" class="comic-btn px-3.5 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-comic-xs text-center ${active ? 'bg-yellow-300 text-ink border-ink' : 'bg-slate-50 text-slate-700 hover:bg-teal-50'}">
+                        ${u.shortName}
+                    </button>
+                `;
+            }).join('');
+
+            const trickyBtn = document.getElementById('btn-tricky-filter');
+            if (state.onlyTricky) {
+                trickyBtn.classList.add('bg-rose-500', 'text-white');
+                trickyBtn.classList.remove('bg-white', 'text-rose-700');
+            } else {
+                trickyBtn.classList.remove('bg-rose-500', 'text-white');
+                trickyBtn.classList.add('bg-white', 'text-rose-700');
+            }
+
+            renderFlashcards();
+            if (state.mode === 'dictation') resetDictStage();
+            if (state.mode === 'game') startGame(false);
+            if (state.mode === 'notebook') renderRecordsGateOrContent();
+            updateMiniWindowInfo();
+        }
+
+        function selectUnit(uId) {
+            stopAudioAndTimers();
+            state.unitId = uId;
+            state.openPracticeCardId = null;
+            renderAll();
+        }
+
+        function changePartFilter(val) {
+            stopAudioAndTimers();
+            state.partFilter = val;
+            state.openPracticeCardId = null;
+            renderAll();
+        }
+
+        function toggleTrickyFilter() {
+            stopAudioAndTimers();
+            state.onlyTricky = !state.onlyTricky;
+            state.openPracticeCardId = null;
+            renderAll();
+        }
+
+        function changeSpeechRate(val) {
+            const num = parseFloat(val);
+            if (!isNaN(num)) {
+                state.speechRate = num;
+                showToast(`已設定朗讀速度為 ${num.toFixed(1)}x`);
+                updateMiniWindowInfo();
+            }
+        }
+
+        function toggleSfx() {
+            state.sfxOn = !state.sfxOn;
+            document.getElementById('sfx-text').textContent = state.sfxOn ? '音效開' : '靜音';
+            if (state.sfxOn) playSfx('pop');
+        }
+
+        function switchMode(newMode) {
+            stopAudioAndTimers();
+            state.mode = newMode;
+
+            if (newMode !== 'notebook') {
+                state.recordsUnlocked = false;
+            }
+
+            const modes = ['flashcards', 'dictation', 'game', 'notebook'];
+            const btnColors = {
+                flashcards: 'bg-yellow-300 text-ink',
+                dictation: 'bg-teal-400 text-ink',
+                game: 'bg-orange-400 text-ink',
+                notebook: 'bg-rose-500 text-white'
+            };
+
+            modes.forEach(m => {
+                const panel = document.getElementById(`panel-${m}`);
+                const btn = document.getElementById(`mode-btn-${m}`);
+                if (m === newMode) {
+                    panel.classList.remove('hidden');
+                    btn.className = `comic-btn py-3 px-2 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-comic-sm ${btnColors[m]}`;
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'comic-btn py-3 px-2 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-comic-sm bg-white text-slate-600 hover:bg-slate-50';
+                }
+            });
+
+            if (newMode === 'dictation') resetDictStage();
+            if (newMode === 'game') startGame(false);
+            if (newMode === 'notebook') renderRecordsGateOrContent();
+            updateMiniWindowInfo();
+        }
+
+        function toggleTrickyMark(itemId, event) {
+            if (event) event.stopPropagation();
+            const idx = state.trickyIds.indexOf(itemId);
+            if (idx === -1) {
+                state.trickyIds.push(itemId);
+                playSfx('pop');
+                showToast('已加入難字／錯字急救區');
+            } else {
+                state.trickyIds.splice(idx, 1);
+                showToast('已從難字區移除');
+            }
+            saveProgress();
+            renderAll();
+        }
+
+        const cardMiniPadRegistry = {};
+
+        function getPracticeCharsForItem(item) {
+            return Array.from(item.text);
+        }
+
+        function toggleCardGhostGuide() {
+            state.cardGhostGuide = !state.cardGhostGuide;
+            document.getElementById('ghost-label').textContent = state.cardGhostGuide ? '寫字底影：開' : '寫字底影：關';
+            if (state.openPracticeCardId) {
+                mountCardMiniPractice(state.openPracticeCardId);
+            }
+            showToast(state.cardGhostGuide ? '已開啟淡色寫字底影輔助' : '已關閉寫字底影（盲寫挑戰）');
+        }
+
+        function toggleCardPractice(itemId, event) {
+            if (event) event.stopPropagation();
+            if (state.openPracticeCardId === itemId) {
+                state.openPracticeCardId = null;
+            } else {
+                state.openPracticeCardId = itemId;
+            }
+            renderFlashcards();
+            updateMiniWindowInfo();
+            if (state.openPracticeCardId) {
+                setTimeout(() => mountCardMiniPractice(state.openPracticeCardId), 30);
+            }
+        }
+
+        function renderFlashcards() {
+            const container = document.getElementById('flashcards-container');
+            const items = getFilteredItems();
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl border-3 border-dashed border-slate-300 p-10 text-center">
+                        <p class="text-lg font-black text-ink">這個篩選條件暫時沒有題目</p>
+                        <p class="text-sm font-bold text-slate-500 mt-1">試試取消「難字／錯字急救區」或切換回「全部題目」。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map((item, idx) => {
+                const isTricky = state.trickyIds.includes(item.id);
+                const isMasked = state.peekMask;
+                const isPartB = item.part === 'B';
+                const isPracticeOpen = state.openPracticeCardId === item.id;
+                const sportSvg = getSportSvgForItem(item, idx);
+                const lastScore = state.cardPracticeScores[item.id];
+                const totalChars = Array.from(item.text).length;
+
+                let visualHelperHtml = '';
+                if (!isPartB) {
+                    const chars = Array.from(item.text);
+                    visualHelperHtml = `
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 my-2">
+                            ${sportSvg}
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                ${chars.map(ch => `
+                                    <div class="tian-zi-ge w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center text-4xl sm:text-5xl font-black text-ink select-none">
+                                        <span class="relative z-10">${escapeHtml(ch)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    visualHelperHtml = `
+                        <div class="my-2 px-2 flex flex-col gap-2.5 items-center">
+                            <div class="flex items-center justify-center gap-2 flex-wrap">
+                                ${sportSvg}
+                                <span class="text-xs font-black bg-orange-100 text-orange-900 px-2.5 py-1 rounded-full border border-orange-300">
+                                    課文共 ${totalChars} 個手寫格
+                                </span>
+                            </div>
+                            <div class="text-base sm:text-lg font-black text-ink leading-relaxed text-left bg-teal-50/50 p-3 rounded-2xl border-2 border-teal-200 w-full">
+                                ${escapeHtml(item.text)}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const scoreBadgeHtml = lastScore ? `
+                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-ink ${lastScore.passed ? 'bg-emerald-300 text-ink' : 'bg-amber-200 text-ink'}">
+                        上次評分：正${lastScore.accuracy}分 · 端${lastScore.neatness}分
+                    </span>
+                ` : '';
+
+                return `
+                    <div onclick="speakItem('${escapeJs(item.text)}', 1)" class="${isPracticeOpen && isPartB ? 'md:col-span-2' : ''} cursor-pointer bg-white rounded-3xl border-3 ${isTricky ? 'border-rose-500 bg-rose-50/40' : 'border-ink'} shadow-comic p-4 sm:p-5 flex flex-col justify-between gap-3 transition-transform hover:-translate-y-0.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="w-7 h-7 rounded-full bg-yellow-300 border-2 border-ink text-xs font-black flex items-center justify-center">
+                                    ${idx + 1}
+                                </span>
+                                <span class="text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-ink ${isPartB ? 'bg-teal-200 text-teal-950' : 'bg-orange-200 text-orange-950'}">
+                                    ${escapeHtml(item.label)}
+                                </span>
+                                ${scoreBadgeHtml}
+                            </div>
+
+                            <button onclick="toggleTrickyMark('${item.id}', event)" class="comic-btn px-2.5 py-1 rounded-xl text-xs font-black shadow-comic-xs ${isTricky ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-yellow-200'}">
+                                ${isTricky ? '難字已標記' : '標記難字'}
+                            </button>
+                        </div>
+
+                        <div onclick="peekSingleCard(this, event)" class="py-2 rounded-2xl flex flex-col items-center justify-center min-h-[6.5rem] ${isMasked ? 'bg-teal-50 border-2 border-dashed border-teal-400' : ''}">
+                            <div class="card-visible-body w-full text-center ${isMasked ? 'hidden' : ''}">
+                                ${visualHelperHtml}
+                            </div>
+                            <div class="card-hidden-mask text-center py-4 ${isMasked ? '' : 'hidden'}">
+                                <div class="text-sm font-black text-teal-900">已遮住文字（先聽粵語想一想）</div>
+                                <div class="text-xs font-bold text-teal-600 mt-0.5">點此偷看答案</div>
+                            </div>
+                        </div>
+
+                        <div id="mini-practice-box-${item.id}" onclick="event.stopPropagation()" class="${isPracticeOpen ? '' : 'hidden'} bg-teal-50/90 border-2 border-ink rounded-2xl p-3 flex flex-col gap-3 cursor-default">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-xs sm:text-sm font-black text-teal-950">
+                                    寫字小練習（共 ${totalChars} 個手寫版，可上下捲動）
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="toggleMiniWindow(true)" class="comic-btn bg-teal-200 hover:bg-teal-300 text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs">
+                                        迷你視窗
+                                    </button>
+                                    <button type="button" onclick="clearCardMiniPractice('${item.id}')" class="comic-btn bg-white hover:bg-slate-100 text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs">
+                                        清除字跡
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="mini-canvases-wrap-${item.id}" class="scroll-pad-area flex flex-wrap items-center justify-center gap-2.5"></div>
+
+                            <button type="button" onclick="gradeCardMiniPractice('${item.id}')" class="comic-btn w-full bg-emerald-400 hover:bg-emerald-500 text-ink font-black py-2 rounded-xl shadow-comic-xs text-sm">
+                                自動核對並評分（正確度 + 端正度）
+                            </button>
+
+                            <div id="mini-score-result-${item.id}" class="hidden rounded-xl border-2 border-ink p-3 bg-white text-left flex flex-col gap-2"></div>
+                        </div>
+
+                        <div class="flex flex-col gap-2 pt-2 border-t-2 border-slate-100">
+                            ${item.note ? `
+                                <div class="text-xs font-bold text-amber-950 bg-yellow-100 px-3 py-1.5 rounded-xl border border-amber-300">
+                                    <strong>核對／溫習提點：</strong>${escapeHtml(item.note)}
+                                </div>
+                            ` : ''}
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="event.stopPropagation(); speakItem('${escapeJs(item.text)}', 1)" class="comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink font-black py-2.5 rounded-2xl shadow-comic-xs text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                                    <span>聽粵語發音</span>
+                                </button>
+                                <button onclick="toggleCardPractice('${item.id}', event)" class="comic-btn ${isPracticeOpen ? 'bg-teal-600 text-white' : 'bg-teal-300 hover:bg-teal-400 text-ink'} font-black py-2.5 rounded-2xl shadow-comic-xs text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                                    <span>${isPracticeOpen ? '收起寫字小練習' : `寫字小練習 (${totalChars}格)`}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (state.openPracticeCardId) {
+                mountCardMiniPractice(state.openPracticeCardId);
+            }
+        }
+
+        function mountCardMiniPractice(itemId) {
+            const item = getFilteredItems().find(x => x.id === itemId);
+            const wrap = document.getElementById(`mini-canvases-wrap-${itemId}`);
+            if (!item || !wrap) return;
+
+            const chars = getPracticeCharsForItem(item);
+            const isPassage = item.part === 'B' || chars.length > 8;
+            wrap.innerHTML = '';
+            const padList = [];
+
+            chars.forEach((ch, idx) => {
+                const box = document.createElement('div');
+                box.className = 'flex flex-col items-center gap-0.5';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 240;
+                canvas.height = 240;
+                canvas.className = isPassage
+                    ? 'card-mini-canvas w-24 h-24 sm:w-28 sm:h-28'
+                    : 'card-mini-canvas w-32 h-32 sm:w-36 sm:h-36';
+
+                const label = document.createElement('span');
+                label.className = 'text-[10px] font-black text-slate-600';
+                label.textContent = `${idx + 1}`;
+
+                box.appendChild(canvas);
+                box.appendChild(label);
+                wrap.appendChild(box);
+
+                const ctx = canvas.getContext('2d');
+                const padObj = {
+                    targetChar: ch,
+                    canvas,
+                    ctx,
+                    strokes: [],
+                    currentStroke: null,
+                    hasInk: false
+                };
+
+                redrawMiniPad(padObj);
+                attachMiniPadEvents(padObj);
+                padList.push(padObj);
+            });
+
+            cardMiniPadRegistry[itemId] = padList;
+        }
+
+        function redrawMiniPad(padObj) {
+            const { targetChar, canvas, ctx, strokes, currentStroke } = padObj;
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.save();
+            ctx.setLineDash([7, 7]);
+            ctx.strokeStyle = '#FDBA74';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(w / 2, 0);
+            ctx.lineTo(w / 2, h);
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
+            ctx.restore();
+
+            if (state.cardGhostGuide) {
+                ctx.save();
+                ctx.font = '900 156px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.11)';
+                ctx.fillText(targetChar, w / 2, h / 2 + 6);
+                ctx.restore();
+            }
+
+            strokes.forEach(st => drawStrokePoints(ctx, st, '#0F172A', 13));
+            if (currentStroke && currentStroke.length > 0) {
+                drawStrokePoints(ctx, currentStroke, '#0F172A', 13);
+            }
+        }
+
+        function drawStrokePoints(ctx, pts, color, width) {
+            if (!pts.length) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            if (pts.length === 1) {
+                ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+            } else {
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function attachMiniPadEvents(padObj) {
+            const { canvas } = padObj;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: ((clientX - rect.left) / rect.width) * canvas.width,
+                    y: ((clientY - rect.top) / rect.height) * canvas.height
+                };
+            };
+
+            const onDown = (e) => {
+                e.preventDefault();
+                const pt = getPos(e);
+                padObj.currentStroke = [pt];
+                padObj.hasInk = true;
+                redrawMiniPad(padObj);
+            };
+
+            const onMove = (e) => {
+                if (!padObj.currentStroke) return;
+                e.preventDefault();
+                padObj.currentStroke.push(getPos(e));
+                redrawMiniPad(padObj);
+            };
+
+            const onUp = () => {
+                if (!padObj.currentStroke) return;
+                if (padObj.currentStroke.length > 0) {
+                    padObj.strokes.push(padObj.currentStroke);
+                }
+                padObj.currentStroke = null;
+                redrawMiniPad(padObj);
+            };
+
+            canvas.addEventListener('mousedown', onDown);
+            canvas.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            canvas.addEventListener('touchmove', onMove, { passive: false });
+            canvas.addEventListener('touchend', onUp);
+        }
+
+        function clearCardMiniPractice(itemId) {
+            const pads = cardMiniPadRegistry[itemId] || [];
+            pads.forEach(p => {
+                p.strokes = [];
+                p.currentStroke = null;
+                p.hasInk = false;
+                redrawMiniPad(p);
+            });
+            const resBox = document.getElementById(`mini-score-result-${itemId}`);
+            if (resBox) {
+                resBox.classList.add('hidden');
+                resBox.innerHTML = '';
+            }
+            playSfx('pop');
+        }
+
+        function evaluateSingleCharacterPad(padObj) {
+            const { targetChar, canvas, strokes, hasInk } = padObj;
+            if (!hasInk || strokes.length === 0) {
+                return {
+                    char: targetChar,
+                    accuracy: 0,
+                    neatness: 0,
+                    isCorrect: false,
+                    neatLabel: '未書寫'
+                };
+            }
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            const refCanvas = document.createElement('canvas');
+            refCanvas.width = w;
+            refCanvas.height = h;
+            const refCtx = refCanvas.getContext('2d');
+            refCtx.fillStyle = '#000000';
+            refCtx.fillRect(0, 0, w, h);
+            refCtx.font = '900 156px "Noto Sans TC", sans-serif';
+            refCtx.textAlign = 'center';
+            refCtx.textBaseline = 'middle';
+            refCtx.fillStyle = '#FFFFFF';
+            refCtx.fillText(targetChar, w / 2, h / 2 + 6);
+            const refPixels = refCtx.getImageData(0, 0, w, h).data;
+
+            const stuCanvas = document.createElement('canvas');
+            stuCanvas.width = w;
+            stuCanvas.height = h;
+            const stuCtx = stuCanvas.getContext('2d');
+            stuCtx.fillStyle = '#000000';
+            stuCtx.fillRect(0, 0, w, h);
+            strokes.forEach(st => drawStrokePoints(stuCtx, st, '#FFFFFF', 14));
+            const stuPixels = stuCtx.getImageData(0, 0, w, h).data;
+
+            let refCount = 0;
+            let stuCount = 0;
+            let overlapCount = 0;
+            let outsideMarginCount = 0;
+            let sumX = 0;
+            let sumY = 0;
+            let minX = w, maxX = 0, minY = h, maxY = 0;
+            const margin = 14;
+
+            for (let y = 0; y < h; y += 2) {
+                for (let x = 0; x < w; x += 2) {
+                    const idx = (y * w + x) * 4;
+                    const isRef = refPixels[idx] > 128;
+                    const isStu = stuPixels[idx] > 128;
+                    if (isRef) refCount++;
+                    if (isStu) {
+                        stuCount++;
+                        sumX += x;
+                        sumY += y;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        if (isRef) overlapCount++;
+                        if (x < margin || x > w - margin || y < margin || y > h - margin) {
+                            outsideMarginCount++;
+                        }
+                    }
+                }
+            }
+
+            const recall = refCount > 0 ? overlapCount / refCount : 0;
+            const precision = stuCount > 0 ? overlapCount / stuCount : 0;
+            const f1 = (recall + precision) > 0 ? (2 * recall * precision) / (recall + precision) : 0;
+
+            const strokeBonus = Math.min(1, strokes.length / 2);
+            let accuracyRaw = Math.round((f1 * 0.72 + recall * 0.28) * 115 + (strokes.length >= 2 ? 6 : 0) * strokeBonus);
+            const accuracy = Math.max(15, Math.min(100, accuracyRaw));
+            const isCorrect = accuracy >= 62 && strokes.length >= 1;
+
+            const cx = stuCount > 0 ? sumX / stuCount : w / 2;
+            const cy = stuCount > 0 ? sumY / stuCount : h / 2;
+            const centerOffset = Math.hypot(cx - w / 2, cy - h / 2) / (w * 0.35);
+            const centerScore = Math.max(0, 1 - centerOffset);
+
+            const boxW = Math.max(1, maxX - minX);
+            const boxH = Math.max(1, maxY - minY);
+            const spanRatio = Math.max(boxW, boxH) / w;
+            const sizeScore = (spanRatio >= 0.32 && spanRatio <= 0.88) ? 1 : Math.max(0.2, 1 - Math.abs(spanRatio - 0.62));
+
+            const outRatio = stuCount > 0 ? outsideMarginCount / stuCount : 0;
+            const outPenalty = Math.min(35, outRatio * 140);
+
+            const neatness = Math.max(20, Math.min(100, Math.round(centerScore * 45 + sizeScore * 40 + precision * 15 - outPenalty)));
+
+            let neatLabel = '端正工整';
+            if (neatness < 60) neatLabel = '偏斜／出界，再執靚少少';
+            else if (neatness < 80) neatLabel = '大致端正';
+
+            return {
+                char: targetChar,
+                accuracy,
+                neatness,
+                isCorrect,
+                neatLabel
+            };
+        }
+
+        function gradeCardMiniPractice(itemId) {
+            const item = getFilteredItems().find(x => x.id === itemId);
+            const pads = cardMiniPadRegistry[itemId] || [];
+            const resBox = document.getElementById(`mini-score-result-${itemId}`);
+            if (!item || !resBox) return;
+
+            const drawnPads = pads.filter(p => p.hasInk);
+            if (drawnPads.length === 0) {
+                showToast('請先在格子入面寫字，再撳評分', 'error');
+                return;
+            }
+
+            const results = drawnPads.map(evaluateSingleCharacterPad);
+            const avgAccuracy = Math.round(results.reduce((s, r) => s + r.accuracy, 0) / results.length);
+            const avgNeatness = Math.round(results.reduce((s, r) => s + r.neatness, 0) / results.length);
+            const allCorrect = results.every(r => r.isCorrect);
+            const passed = allCorrect && avgAccuracy >= 62;
+
+            state.cardPracticeScores[item.id] = {
+                accuracy: avgAccuracy,
+                neatness: avgNeatness,
+                passed
+            };
+
+            recordStudentAnswer(item, passed, `寫字小練習（已寫${drawnPads.length}/${pads.length}格 · 正確度${avgAccuracy}分／端正度${avgNeatness}分）`);
+
+            if (passed) {
+                addHeroStars(1);
+                playSfx('win');
+            } else {
+                playSfx('oops');
+                if (!state.trickyIds.includes(item.id)) {
+                    state.trickyIds.push(item.id);
+                }
+            }
+
+            saveProgress();
+            document.getElementById('tricky-count-badge').textContent = state.trickyIds.length;
+
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = `
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-sm font-black ${passed ? 'text-emerald-800' : 'text-rose-700'}">
+                        ${passed ? '核對通過！寫得唔錯 (+1 金牌星)' : '需要再練一一練（已加入難字急救區）'}
+                    </span>
+                    <span class="text-xs font-black bg-yellow-200 border border-ink px-2.5 py-0.5 rounded-full">
+                        正確度：${avgAccuracy}分 · 端正度：${avgNeatness}分
+                    </span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-1 max-h-36 overflow-y-auto">
+                    ${results.map(r => `
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg border border-ink ${r.isCorrect ? 'bg-emerald-50 text-emerald-950' : 'bg-rose-50 text-rose-950'}">
+                            「${escapeHtml(r.char)}」：正${r.accuracy}分 · ${r.neatLabel} (${r.neatness}分)
+                        </span>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function togglePeekMask() {
+            state.peekMask = !state.peekMask;
+            document.getElementById('peek-label').textContent = state.peekMask ? '顯示全部文字' : '遮住考考自己';
+            renderFlashcards();
+        }
+
+        function peekSingleCard(el, event) {
+            if (!state.peekMask) return;
+            event.stopPropagation();
+            const body = el.querySelector('.card-visible-body');
+            const mask = el.querySelector('.card-hidden-mask');
+            if (body && mask) {
+                const isHidden = body.classList.contains('hidden');
+                body.classList.toggle('hidden', !isHidden);
+                mask.classList.toggle('hidden', isHidden);
+            }
+        }
+
+        function readAllCardsInOrder() {
+            const list = getFilteredItems();
+            if (!list.length) return;
+            stopAudioAndTimers();
+            const runId = ++speechRunId;
+            let idx = 0;
+            showToast('開始順序粵語朗讀全部題目');
+
+            function step() {
+                if (runId !== speechRunId || idx >= list.length) {
+                    if (runId === speechRunId) showToast('全部題目朗讀完畢');
+                    return;
+                }
+                const item = list[idx++];
+                speakItem(item.text, 1, () => {
+                    if (runId === speechRunId) setTimeout(step, 950);
+                });
+            }
+            step();
+        }
+
+        function resetDictStage() {
+            stopAudioAndTimers();
+            dictState.items = getFilteredItems();
+            dictState.index = 0;
+
+            document.getElementById('dict-stage-active').classList.remove('hidden');
+            document.getElementById('dict-stage-check').classList.add('hidden');
+            updateDictUI();
+        }
+
+        function updateDictConfig() {
+            dictState.repeat = parseInt(document.getElementById('dict-repeat-select').value, 10) || 2;
+            dictState.interval = parseInt(document.getElementById('dict-interval-select').value, 10) || 12;
+        }
+
+        function toggleDictPaperCover() {
+            dictState.coverPaper = !dictState.coverPaper;
+            const btn = document.getElementById('btn-paper-cover');
+            btn.textContent = dictState.coverPaper ? '默書紙遮蓋中' : '顯示題目文字';
+            btn.className = dictState.coverPaper
+                ? 'comic-btn bg-yellow-300 text-ink font-black px-3 py-1.5 rounded-xl shadow-comic-xs text-xs'
+                : 'comic-btn bg-teal-200 text-ink font-black px-3 py-1.5 rounded-xl shadow-comic-xs text-xs';
+            updateDictUI();
+        }
+
+        function updateDictUI() {
+            const total = dictState.items.length;
+            if (!total) {
+                document.getElementById('dict-counter-pill').textContent = '0 / 0 題';
+                document.getElementById('dict-main-prompt').textContent = '目前篩選範圍沒有題目';
+                return;
+            }
+            const item = dictState.items[dictState.index];
+            document.getElementById('dict-counter-pill').textContent = `第 ${dictState.index + 1} / ${total} 題`;
+            document.getElementById('dict-part-tag').textContent = item.label;
+            document.getElementById('dict-timer-wrap').classList.add('hidden');
+
+            const hiddenMsg = document.getElementById('dict-hidden-msg');
+            const revealedWord = document.getElementById('dict-revealed-word');
+            revealedWord.textContent = item.text;
+
+            if (dictState.coverPaper) {
+                hiddenMsg.classList.remove('hidden');
+                revealedWord.classList.add('hidden');
+            } else {
+                hiddenMsg.classList.add('hidden');
+                revealedWord.classList.remove('hidden');
+            }
+
+            if (!dictState.isPlaying) {
+                document.getElementById('dict-main-prompt').textContent = `第 ${dictState.index + 1} 題準備好，撳「報讀這一題」開始寫`;
+            }
+        }
+
+        function speakCurrentDictItem(onFinished = null) {
+            if (!dictState.items.length) return;
+            const item = dictState.items[dictState.index];
+            const wave = document.getElementById('dict-wave-badge');
+            const prompt = document.getElementById('dict-main-prompt');
+            wave.classList.remove('hidden');
+
+            speakItem(
+                item.text,
+                dictState.repeat,
+                () => {
+                    wave.classList.add('hidden');
+                    prompt.textContent = `第 ${dictState.index + 1} 題讀完啦，請在默書簿寫低`;
+                    if (onFinished) onFinished();
+                },
+                (c, tot) => {
+                    prompt.textContent = `正在粵語報讀第 ${dictState.index + 1} 題（第 ${c} / ${tot} 遍）...`;
+                }
+            );
+        }
+
+        function stepDictItem(delta) {
+            const nextIdx = dictState.index + delta;
+            if (nextIdx < 0) {
+                showToast('已經係第一題啦');
+                return;
+            }
+            if (nextIdx >= dictState.items.length) {
+                showDictCheckSheet();
+                return;
+            }
+            stopAudioAndTimers();
+            dictState.index = nextIdx;
+            updateDictUI();
+            speakCurrentDictItem();
+        }
+
+        function toggleAutoDictPlay() {
+            if (dictState.isPlaying) {
+                stopAudioAndTimers();
+                document.getElementById('dict-main-prompt').textContent = '已暫停自動連續報默';
+                return;
+            }
+            if (!dictState.items.length) return;
+            dictState.isPlaying = true;
+            updateDictPlayBtnUI();
+            runAutoDictLoop();
+        }
+
+        function updateDictPlayBtnUI() {
+            const btn = document.getElementById('btn-auto-dict-play');
+            const text = document.getElementById('auto-play-text');
+            if (dictState.isPlaying) {
+                btn.className = 'comic-btn bg-rose-500 text-white font-black px-5 py-3.5 rounded-2xl shadow-comic text-base sm:text-lg flex items-center gap-2';
+                text.textContent = '暫停報默';
+            } else {
+                btn.className = 'comic-btn bg-teal-400 hover:bg-teal-500 text-ink font-black px-5 py-3.5 rounded-2xl shadow-comic text-base sm:text-lg flex items-center gap-2';
+                text.textContent = '自動連續報默';
+            }
+        }
+
+        function runAutoDictLoop() {
+            if (!dictState.isPlaying) return;
+            updateDictUI();
+
+            speakCurrentDictItem(() => {
+                if (!dictState.isPlaying) return;
+                if (dictState.index >= dictState.items.length - 1) {
+                    dictState.isPlaying = false;
+                    updateDictPlayBtnUI();
+                    playSfx('win');
+                    addHeroStars(3);
+                    showToast('全部題目報默完成，獎勵子樂 +3 粒金牌星');
+                    document.getElementById('dict-main-prompt').textContent = '全部題目報默完成，撳「默完核對答案」對卷';
+                    return;
+                }
+
+                let left = dictState.interval;
+                const total = dictState.interval;
+                const wrap = document.getElementById('dict-timer-wrap');
+                const secEl = document.getElementById('dict-sec-left');
+                const barEl = document.getElementById('dict-timer-bar');
+
+                wrap.classList.remove('hidden');
+                secEl.textContent = left;
+                barEl.style.width = '100%';
+
+                dictState.timerId = setInterval(() => {
+                    if (!dictState.isPlaying) {
+                        clearInterval(dictState.timerId);
+                        return;
+                    }
+                    if (state.isPaused) return;
+                    left--;
+                    secEl.textContent = left;
+                    barEl.style.width = `${Math.max(0, (left / total) * 100)}%`;
+                    if (left <= 0) {
+                        clearInterval(dictState.timerId);
+                        wrap.classList.add('hidden');
+                        dictState.index++;
+                        runAutoDictLoop();
+                    }
+                }, 1000);
+            });
+        }
+
+        function showDictCheckSheet() {
+            stopAudioAndTimers();
+            document.getElementById('dict-stage-active').classList.add('hidden');
+            document.getElementById('dict-stage-check').classList.remove('hidden');
+
+            const grid = document.getElementById('dict-check-grid');
+            grid.innerHTML = dictState.items.map((item, idx) => {
+                const isTricky = state.trickyIds.includes(item.id);
+                return `
+                    <div class="bg-yellow-50 border-3 border-ink rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-comic-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-yellow-300 border-2 border-ink font-black text-xs flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <div>
+                                <div class="text-base sm:text-lg font-black text-ink">${escapeHtml(item.text)}</div>
+                                <div class="text-xs font-bold text-slate-500">${escapeHtml(item.label)}</div>
+                            </div>
+                        </div>
+                        <button onclick="toggleTrickyMark('${item.id}', event); showDictCheckSheet();" class="comic-btn px-3 py-1.5 rounded-xl text-xs font-black shadow-comic-xs shrink-0 ${isTricky ? 'bg-rose-500 text-white' : 'bg-white text-rose-700'}">
+                            ${isTricky ? '已記錯字' : '標記錯字'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let chineseCanvasContexts = [];
+
+        function startGame(onlyMissed = false) {
+            stopAudioAndTimers();
+            if (onlyMissed && gameState.missedItems.length > 0) {
+                gameState.items = [...gameState.missedItems];
+            } else {
+                gameState.items = getFilteredItems();
+            }
+            gameState.index = 0;
+            gameState.score = 0;
+            gameState.answered = false;
+            gameState.missedItems = [];
+
+            document.getElementById('game-play-area').classList.remove('hidden');
+            document.getElementById('game-victory-area').classList.add('hidden');
+
+            if (!gameState.items.length) {
+                document.getElementById('game-mode-badge').textContent = '目前沒有題目';
+                document.getElementById('game-pad-count-pill').classList.add('hidden');
+                return;
+            }
+            setupCurrentGameQuestion(state.mode === 'game');
+        }
+
+        function setupCurrentGameQuestion(autoPlayAudio = true) {
+            const total = gameState.items.length;
+            const item = gameState.items[gameState.index];
+            gameState.answered = false;
+
+            const chars = Array.from(item.text);
+            const padCount = chars.length;
+
+            document.getElementById('game-progress-tag').textContent = `關卡 ${gameState.index + 1} / ${total}`;
+            document.getElementById('game-score-num').textContent = gameState.score;
+            document.getElementById('game-feedback-banner').classList.add('hidden');
+
+            const padPill = document.getElementById('game-pad-count-pill');
+            padPill.classList.remove('hidden');
+            padPill.textContent = item.part === 'B'
+                ? `課文共 ${padCount} 個字元（${padCount} 個手寫格）`
+                : `共 ${padCount} 個手寫格`;
+
+            document.getElementById('game-mode-badge').textContent = item.part === 'B'
+                ? `課文手寫版（${padCount} 格）`
+                : '純聽粵語手寫';
+            document.getElementById('chinese-self-check-box').classList.add('hidden');
+
+            buildChineseHandwritingPad(item);
+            updateMiniWindowInfo();
+
+            if (autoPlayAudio) {
+                setTimeout(() => speakCurrentGameItem(), 200);
+            }
+        }
+
+        function buildChineseHandwritingPad(item) {
+            const container = document.getElementById('chinese-writing-canvases');
+            container.innerHTML = '';
+            chineseCanvasContexts = [];
+
+            const chars = Array.from(item.text);
+            const padCount = chars.length;
+            const isPassage = item.part === 'B' || padCount > 8;
+
+            for (let i = 0; i < padCount; i++) {
+                const cellWrap = document.createElement('div');
+                cellWrap.className = 'relative flex flex-col items-center';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 240;
+                canvas.height = 240;
+
+                if (isPassage) {
+                    canvas.className = 'handwriting-canvas w-24 h-24 sm:w-28 sm:h-28';
+                } else if (padCount === 1) {
+                    canvas.className = 'handwriting-canvas w-60 h-60 sm:w-72 sm:h-72';
+                } else if (padCount === 2) {
+                    canvas.className = 'handwriting-canvas w-44 h-44 sm:w-56 sm:h-56';
+                } else if (padCount <= 4) {
+                    canvas.className = 'handwriting-canvas w-32 h-32 sm:w-40 sm:h-40';
+                } else {
+                    canvas.className = 'handwriting-canvas w-24 h-24 sm:w-28 sm:h-28';
+                }
+
+                const idxBadge = document.createElement('span');
+                idxBadge.className = 'text-[10px] font-black text-slate-500 mt-0.5 select-none';
+                idxBadge.textContent = `${i + 1}`;
+
+                cellWrap.appendChild(canvas);
+                cellWrap.appendChild(idxBadge);
+                container.appendChild(cellWrap);
+
+                const ctx = canvas.getContext('2d');
+                drawCanvasGridLines(ctx, canvas.width, canvas.height);
+
+                let drawing = false;
+                let lastX = 0;
+                let lastY = 0;
+
+                const getPos = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                    return {
+                        x: ((clientX - rect.left) / rect.width) * canvas.width,
+                        y: ((clientY - rect.top) / rect.height) * canvas.height
+                    };
+                };
+
+                const startDraw = (e) => {
+                    if (gameState.answered) return;
+                    e.preventDefault();
+                    drawing = true;
+                    const pos = getPos(e);
+                    lastX = pos.x;
+                    lastY = pos.y;
+                };
+
+                const moveDraw = (e) => {
+                    if (!drawing || gameState.answered) return;
+                    e.preventDefault();
+                    const pos = getPos(e);
+                    ctx.strokeStyle = '#0F172A';
+                    ctx.lineWidth = isPassage ? 16 : 14;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(lastX, lastY);
+                    ctx.lineTo(pos.x, pos.y);
+                    ctx.stroke();
+                    lastX = pos.x;
+                    lastY = pos.y;
+                };
+
+                const endDraw = () => {
+                    drawing = false;
+                };
+
+                canvas.addEventListener('mousedown', startDraw);
+                canvas.addEventListener('mousemove', moveDraw);
+                window.addEventListener('mouseup', endDraw);
+                canvas.addEventListener('touchstart', startDraw, { passive: false });
+                canvas.addEventListener('touchmove', moveDraw, { passive: false });
+                canvas.addEventListener('touchend', endDraw);
+
+                chineseCanvasContexts.push({ canvas, ctx });
+            }
+        }
+
+        function drawCanvasGridLines(ctx, w, h) {
+            ctx.clearRect(0, 0, w, h);
+            ctx.save();
+            ctx.setLineDash([8, 8]);
+            ctx.strokeStyle = '#FDBA74';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(w / 2, 0);
+            ctx.lineTo(w / 2, h);
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function clearAllChineseCanvases() {
+            if (gameState.answered) return;
+            chineseCanvasContexts.forEach(({ canvas, ctx }) => {
+                drawCanvasGridLines(ctx, canvas.width, canvas.height);
+            });
+            playSfx('pop');
+        }
+
+        function revealChineseSelfCheck() {
+            const item = gameState.items[gameState.index];
+            document.getElementById('chinese-answer-display').textContent = item.text;
+            document.getElementById('chinese-self-check-box').classList.remove('hidden');
+        }
+
+        function recordChineseResult(isCorrect) {
+            if (gameState.answered) return;
+            finishGameQuestion(isCorrect, '（手寫作答）');
+        }
+
+        function speakCurrentGameItem() {
+            const item = gameState.items[gameState.index];
+            if (item) speakItem(item.text, 1);
+        }
+
+        function finishGameQuestion(isCorrect, userAnswer = '') {
+            gameState.answered = true;
+            const item = gameState.items[gameState.index];
+            const fb = document.getElementById('game-feedback-banner');
+            const heading = document.getElementById('fb-heading');
+            const subtext = document.getElementById('fb-subtext');
+            const nextBtn = document.getElementById('btn-game-next');
+
+            recordStudentAnswer(item, isCorrect, userAnswer);
+
+            fb.classList.remove('hidden', 'bg-emerald-100', 'bg-rose-100');
+
+            if (isCorrect) {
+                gameState.score++;
+                addHeroStars(1);
+                document.getElementById('game-score-num').textContent = gameState.score;
+                playSfx('win');
+
+                fb.classList.add('bg-emerald-100');
+                heading.textContent = '寫啱啦，獲得 +1 粒金牌星';
+                heading.className = 'text-lg sm:text-xl font-black text-emerald-900';
+                subtext.textContent = `正確答案：${item.text}`;
+                subtext.className = 'text-sm sm:text-base font-bold text-emerald-800 mt-1';
+            } else {
+                playSfx('oops');
+                gameState.missedItems.push(item);
+                if (!state.trickyIds.includes(item.id)) {
+                    state.trickyIds.push(item.id);
+                    saveProgress();
+                    document.getElementById('tricky-count-badge').textContent = state.trickyIds.length;
+                }
+
+                fb.classList.add('bg-rose-100');
+                heading.textContent = '再聽一次粵語發音記住佢：';
+                heading.className = 'text-lg sm:text-xl font-black text-rose-900';
+                subtext.innerHTML = `正確寫法：<span class="underline decoration-2 text-ink text-base sm:text-lg">${escapeHtml(item.text)}</span><br><span class="text-xs text-rose-700">（已自動記錄至「儲存紀錄」及「難字急救區」）</span>`;
+                subtext.className = 'text-sm sm:text-base font-bold text-rose-800 mt-1';
+                speakItem(item.text, 1);
+            }
+
+            nextBtn.textContent = gameState.index >= gameState.items.length - 1 ? '查看挑戰成績單' : '下一關';
+        }
+
+        function nextGameQuestion() {
+            if (gameState.index < gameState.items.length - 1) {
+                gameState.index++;
+                setupCurrentGameQuestion(true);
+            } else {
+                showGameVictory();
+            }
+        }
+
+        function showGameVictory() {
+            stopAudioAndTimers();
+            playSfx('win');
+            document.getElementById('game-play-area').classList.add('hidden');
+            document.getElementById('game-victory-area').classList.remove('hidden');
+
+            const total = gameState.items.length;
+            const score = gameState.score;
+            document.getElementById('victory-score').textContent = `${score} / ${total}`;
+            document.getElementById('victory-stars').textContent = `+${score} 星`;
+
+            const praiseEl = document.getElementById('victory-praise');
+            if (score === total) {
+                praiseEl.textContent = '全對通關！子樂表現好似運動健將一樣出色，繼續保持。';
+            } else if (score >= Math.ceil(total * 0.7)) {
+                praiseEl.textContent = '表現唔錯！重練剛才錯嘅題目，好快就可以攞滿分。';
+            } else {
+                praiseEl.textContent = '多聽粵語發音同練習，慢慢就會越嚟越熟，繼續加油。';
+            }
+
+            const retryBtn = document.getElementById('btn-retry-missed');
+            if (gameState.missedItems.length > 0) {
+                retryBtn.classList.remove('hidden');
+            } else {
+                retryBtn.classList.add('hidden');
+            }
+        }
+
+        function renderRecordsGateOrContent() {
+            const gate = document.getElementById('records-lock-gate');
+            const content = document.getElementById('records-unlocked-content');
+            const pwdInput = document.getElementById('records-pwd-input');
+
+            if (!state.recordsUnlocked) {
+                gate.classList.remove('hidden');
+                content.classList.add('hidden');
+                if (pwdInput) pwdInput.value = '';
+            } else {
+                gate.classList.add('hidden');
+                content.classList.remove('hidden');
+                renderRecordsPanel();
+            }
+        }
+
+        function unlockRecordsPanel(event) {
+            event.preventDefault();
+            const input = document.getElementById('records-pwd-input');
+            const val = input.value.trim();
+            if (val === TEACHER_PASSWORD) {
+                state.recordsUnlocked = true;
+                input.value = '';
+                playSfx('win');
+                showToast('密碼正確，已解鎖儲存紀錄');
+                renderRecordsGateOrContent();
+            } else {
+                playSfx('oops');
+                showToast('密碼錯誤', 'error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function lockRecordsPanel() {
+            state.recordsUnlocked = false;
+            renderRecordsGateOrContent();
+            showToast('儲存紀錄已重新上鎖');
+        }
+
+        function renderRecordsPanel() {
+            const totalDurationText = formatDurationText(state.totalUsageSeconds);
+            const sessionCount = state.usageSessions.length;
+            const correctLogs = state.answerLogs.filter(x => x.isCorrect);
+            const wrongLogs = state.answerLogs.filter(x => !x.isCorrect);
+
+            document.getElementById('stat-total-duration').textContent = totalDurationText;
+            document.getElementById('stat-session-count').textContent = `${sessionCount} 次`;
+            document.getElementById('stat-correct-count').textContent = `${correctLogs.length} 題`;
+            document.getElementById('stat-wrong-count').textContent = `${wrongLogs.length} 題`;
+
+            document.getElementById('session-log-count').textContent = sessionCount;
+            document.getElementById('answer-log-count').textContent = state.answerLogs.length;
+
+            let report = `【子樂中文默書學習儲存紀錄】\n`;
+            report += `學生：子樂 (小學三年級)\n`;
+            report += `累積使用總時間：${totalDurationText}（共登入 ${sessionCount} 次）\n`;
+            report += `答題統計：答對 ${correctLogs.length} 題 / 答錯 ${wrongLogs.length} 題\n`;
+            if (wrongLogs.length > 0) {
+                report += `最近答錯題目：\n`;
+                wrongLogs.slice(0, 10).forEach((w, i) => {
+                    report += `${i + 1}. [${w.timeStr}] ${w.unitName}：${w.text}${w.userAnswer ? '（作答：' + w.userAnswer + '）' : ''}\n`;
+                });
+            }
+            document.getElementById('report-preview').textContent = report;
+
+            const sessListEl = document.getElementById('usage-sessions-list');
+            if (state.usageSessions.length === 0) {
+                sessListEl.innerHTML = `<div class="text-xs font-bold text-slate-400 text-center py-4">暫無使用時間紀錄</div>`;
+            } else {
+                sessListEl.innerHTML = state.usageSessions.map((s, idx) => `
+                    <div class="bg-teal-50/70 border-2 border-ink rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+                        <div>
+                            <span class="font-black text-teal-950">第 ${state.usageSessions.length - idx} 次使用</span>
+                            <span class="text-slate-600 ml-2">開始時間：${escapeHtml(s.startTimeStr)}</span>
+                        </div>
+                        <span class="bg-white border border-ink px-2.5 py-0.5 rounded-lg font-black text-ink">
+                            使用時長：${formatDurationText(s.durationSec)}
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            const filterVal = document.getElementById('answer-log-filter').value;
+            let filteredAnswers = [...state.answerLogs];
+            if (filterVal === 'correct') filteredAnswers = filteredAnswers.filter(x => x.isCorrect);
+            if (filterVal === 'wrong') filteredAnswers = filteredAnswers.filter(x => !x.isCorrect);
+
+            const ansListEl = document.getElementById('answer-records-list');
+            if (filteredAnswers.length === 0) {
+                ansListEl.innerHTML = `
+                    <div class="col-span-full bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm font-bold text-slate-500">
+                        暫時未有符合條件的作答紀錄。
+                    </div>
+                `;
+            } else {
+                ansListEl.innerHTML = filteredAnswers.map(a => `
+                    <div class="${a.isCorrect ? 'bg-emerald-50' : 'bg-rose-50'} border-2 border-ink rounded-2xl p-3 flex items-start justify-between gap-2 shadow-comic-xs">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-black px-2 py-0.5 rounded-full border border-ink ${a.isCorrect ? 'bg-emerald-400 text-ink' : 'bg-rose-500 text-white'}">
+                                    ${a.isCorrect ? '答對' : '答錯'}
+                                </span>
+                                <span class="text-[11px] font-black bg-white px-2 py-0.5 rounded-full border border-ink text-slate-700">
+                                    ${escapeHtml(a.unitName)}
+                                </span>
+                            </div>
+                            <div class="text-base sm:text-lg font-black text-ink mt-1">${escapeHtml(a.text)}</div>
+                            ${a.userAnswer ? `<div class="text-xs font-bold text-slate-600">學生作答：${escapeHtml(a.userAnswer)}</div>` : ''}
+                            <div class="text-[11px] font-bold text-slate-400 mt-0.5">${escapeHtml(a.timeStr)}</div>
+                        </div>
+                        <button onclick="speakItem('${escapeJs(a.text)}', 1)" class="comic-btn bg-yellow-300 px-2.5 py-1.5 rounded-xl text-xs font-black shadow-comic-xs shrink-0">
+                            聽粵語
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function copyRecordsReport() {
+            const text = document.getElementById('report-preview').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                playSfx('win');
+                showToast('已複製學習儲存紀錄報告');
+            } catch (e) {
+                showToast('複製失敗，請手動選取文字複製', 'error');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function clearUsageSessions() {
+            state.totalUsageSeconds = 0;
+            state.usageSessions = [];
+            saveProgress();
+            renderRecordsPanel();
+            showToast('已清空使用時間紀錄');
+        }
+
+        function clearAnswerLogs() {
+            state.answerLogs = [];
+            saveProgress();
+            renderRecordsPanel();
+            showToast('已清空答對／答錯作答紀錄');
+        }
+
+        function unlockCustomWordPanel(event) {
+            event.preventDefault();
+            const input = document.getElementById('custom-word-pwd-input');
+            const val = input.value.trim();
+            if (val === TEACHER_PASSWORD) {
+                state.customWordUnlocked = true;
+                input.value = '';
+                document.getElementById('custom-word-lock-form').classList.add('hidden');
+                const actionForm = document.getElementById('custom-word-action-form');
+                actionForm.classList.remove('hidden');
+                actionForm.classList.add('grid');
+                document.getElementById('btn-lock-custom-panel').classList.remove('hidden');
+                playSfx('win');
+                showToast('密碼正確，已解鎖新增補充字詞功能');
+            } else {
+                playSfx('oops');
+                showToast('密碼錯誤', 'error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function lockCustomWordPanel() {
+            state.customWordUnlocked = false;
+            document.getElementById('custom-word-lock-form').classList.remove('hidden');
+            const actionForm = document.getElementById('custom-word-action-form');
+            actionForm.classList.add('hidden');
+            actionForm.classList.remove('grid');
+            document.getElementById('btn-lock-custom-panel').classList.add('hidden');
+            showToast('已上鎖新增補充字詞區');
+        }
+
+        function addCustomItemToCurrentUnit(event) {
+            event.preventDefault();
+            if (!state.customWordUnlocked) {
+                showToast('請先解鎖才能操作', 'error');
+                return;
+            }
+            const part = document.getElementById('custom-part-select').value;
+            const input = document.getElementById('custom-word-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('請先輸入要補充的詞語或句子', 'error');
+                return;
+            }
+            const unit = getCurrentUnit();
+            unit.items.push({
+                id: `custom_${Date.now()}`,
+                part,
+                label: part === 'A' ? '(一) 補充詞語' : '(二) 補充課文',
+                text,
+                note: '特別補充題目',
+                isCustom: true
+            });
+            input.value = '';
+            saveProgress();
+            renderAll();
+            playSfx('win');
+            showToast(`已將「${text}」加入 ${unit.shortName}`);
+        }
+
+        function showToast(msg, type = 'info') {
+            const area = document.getElementById('toast-area');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600 text-white' : 'bg-ink text-yellow-300';
+            el.className = `${bg} px-4 py-2.5 rounded-2xl border-2 border-yellow-300 shadow-lg font-black text-xs sm:text-sm text-center transition-all duration-300`;
+            el.textContent = msg;
+            area.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+    </script>
+</body>
+</html>
