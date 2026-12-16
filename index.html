@@ -132,7 +132,7 @@
     <!-- 頂部通知氣泡 -->
     <div id="toast-area" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
 
-    <!-- 迷你浮動視窗（可隨時顯示／收合） -->
+    <!-- 迷你浮動視窗 -->
     <div id="floating-mini-window" class="hidden fixed bottom-4 right-4 z-40 w-72 sm:w-80 bg-white border-3 border-ink rounded-3xl shadow-comic p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-2">
             <span class="text-xs font-black bg-yellow-300 text-ink px-2.5 py-0.5 rounded-full border border-ink">
@@ -153,22 +153,19 @@
             </button>
         </div>
         <div class="text-[11px] font-bold text-slate-500 text-center">
-            提示：手寫區可上下捲動，逐格書寫更清晰。
+            每字／每標點獨立評分，答對一格即獲 1 粒星。
         </div>
     </div>
 
     <!-- ==================== 頂部運動主題橫幅（踢足球、打手球、跑步） ==================== -->
     <header class="relative overflow-hidden bg-gradient-to-r from-orange-500 via-amber-500 to-teal-600 text-white border-b-4 border-ink shadow-md">
-        <!-- 跑道線條背景 -->
         <svg class="absolute -top-4 -right-4 w-44 h-44 opacity-20 pointer-events-none" viewBox="0 0 140 140" fill="none">
             <path d="M10 130 Q70 20 130 10 M25 130 Q82 32 130 25 M40 130 Q94 44 130 40" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
         </svg>
 
-        <!-- 小學生運動插畫列：跑步、踢足球、打手球 -->
         <div class="max-w-5xl mx-auto px-4 py-3.5 sm:py-4 relative z-10 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-yellow-300 border-3 border-ink shadow-comic-sm flex items-center justify-center shrink-0 trophy-bounce select-none p-1">
-                    <!-- 跑步小學生圖示 -->
                     <svg class="w-full h-full" viewBox="0 0 64 64" fill="none">
                         <circle cx="38" cy="13" r="6.5" fill="#FDBA74" stroke="#0F172A" stroke-width="2.5"/>
                         <path d="M35 12.5 Q39 7 44 10" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
@@ -193,16 +190,13 @@
                 </div>
             </div>
 
-            <!-- 右側運動徽章（踢足球＋打手球）＋能量星＋音效 -->
             <div class="flex items-center gap-2 sm:gap-2.5 ml-auto sm:ml-0 flex-wrap">
                 <div class="hidden md:flex items-center gap-1.5 bg-white/95 border-2 border-ink rounded-2xl px-2.5 py-1 shadow-comic-xs" title="踢足球與打手球">
-                    <!-- 踢足球插畫 -->
                     <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
                         <circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5"/>
                         <polygon points="24,16 30,21 27,29 21,29 18,21" fill="#0F172A"/>
                         <path d="M24 8 V16 M30 21 L39 18 M27 29 L34 37 M21 29 L14 37 M18 21 L9 18" stroke="#0F172A" stroke-width="2"/>
                     </svg>
-                    <!-- 打手球插畫 -->
                     <svg class="w-8 h-8" viewBox="0 0 48 48" fill="none">
                         <circle cx="17" cy="12" r="5" fill="#FDBA74" stroke="#0F172A" stroke-width="2"/>
                         <path d="M17 17 L19 29 L12 40 M19 29 L27 39 M18 21 L31 15" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -232,7 +226,7 @@
     <!-- ==================== 主操作區 ==================== -->
     <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-5 flex-1 flex flex-col gap-4 sm:gap-5">
 
-        <!-- 步驟 1：即將默書階段選擇 + 語音速度與篩選設定 -->
+        <!-- 步驟 1：即將默書階段選擇 + 語速、標點停頓與篩選設定 -->
         <section class="bg-white rounded-3xl border-3 border-ink shadow-comic p-4 sm:p-5 flex flex-col gap-4">
 
             <div class="flex items-center justify-between flex-wrap gap-2">
@@ -261,16 +255,25 @@
                             <option value="0.3">0.3x</option>
                             <option value="0.4">0.4x</option>
                             <option value="0.5" selected>0.5x</option>
+                            <option value="0.7">0.7x</option>
+                            <option value="0.9">0.9x</option>
+                        </select>
+                    </label>
+
+                    <label class="bg-orange-100 border-2 border-ink text-ink font-black px-2.5 py-1.5 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1">
+                        <span>標點停頓：</span>
+                        <select id="punctuation-pause-select" onchange="changePunctuationPause(this.value)" class="bg-transparent font-black text-ink outline-none cursor-pointer">
+                            <option value="10">10 秒</option>
+                            <option value="15" selected>15 秒</option>
+                            <option value="20">20 秒</option>
+                            <option value="25">25 秒</option>
+                            <option value="30">30 秒</option>
                         </select>
                     </label>
 
                     <button type="button" onclick="togglePauseSpeech()" id="btn-pause-speech" class="comic-btn bg-amber-200 hover:bg-amber-300 text-ink font-black px-3 py-1.5 rounded-xl shadow-comic-xs text-xs sm:text-sm">
                         暫停
                     </button>
-
-                    <span class="bg-white border-2 border-ink text-ink font-black px-3 py-1.5 rounded-xl text-xs sm:text-sm">
-                        粵語報讀
-                    </span>
 
                     <select id="part-filter-select" onchange="changePartFilter(this.value)" class="bg-white border-2 border-ink rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-black text-ink outline-none">
                         <option value="all">全部題目 (讀默詞語 + 課文)</option>
@@ -281,6 +284,17 @@
 
                 <button onclick="toggleTrickyFilter()" id="btn-tricky-filter" class="comic-btn bg-white hover:bg-rose-100 text-rose-700 font-black px-3.5 py-1.5 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
                     <span id="tricky-filter-label">難字／錯字急救區 (<span id="tricky-count-badge">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- 標點停頓倒數提示列 -->
+            <div id="punctuation-pause-banner" class="hidden bg-amber-100 border-2 border-ink rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black text-amber-950">
+                <div class="flex items-center gap-2">
+                    <span>標點停頓中（剛讀完「<span id="punct-mark-label">，</span>」）：</span>
+                    <span>仲有 <span id="punct-countdown-sec" class="text-orange-600 text-base">15</span> 秒繼續讀下一句</span>
+                </div>
+                <button type="button" onclick="skipPunctuationPauseNow()" class="comic-btn bg-yellow-300 hover:bg-yellow-400 text-ink px-3 py-1 rounded-xl shadow-comic-xs text-xs">
+                    立即讀下一句
                 </button>
             </div>
         </section>
@@ -311,7 +325,7 @@
                     <button onclick="toggleCardGhostGuide()" id="btn-card-ghost" class="comic-btn bg-amber-100 hover:bg-amber-200 text-amber-950 font-black px-3.5 py-2 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
                         <span id="ghost-label">寫字底影：開</span>
                     </button>
-                    <span class="text-xs font-bold text-slate-500 hidden lg:inline">課文手寫格已按字元數設定（第1次83格／第2次75格／第3次83格）</span>
+                    <span class="text-xs font-bold text-slate-500 hidden lg:inline">每字／每標點獨立給星（1字＝1星）· 點選個別單字可標記難字</span>
                 </div>
 
                 <button onclick="readAllCardsInOrder()" class="comic-btn bg-orange-400 hover:bg-orange-500 text-ink font-black px-4 py-2 rounded-xl shadow-comic-xs text-xs sm:text-sm flex items-center gap-1.5">
@@ -341,7 +355,7 @@
                         </label>
 
                         <label class="text-xs font-black text-slate-600 flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-300">
-                            寫字間隔：
+                            題間間隔：
                             <select id="dict-interval-select" onchange="updateDictConfig()" class="bg-transparent font-black text-ink outline-none">
                                 <option value="6">6 秒</option>
                                 <option value="12" selected>12 秒</option>
@@ -358,7 +372,6 @@
                 <div id="dict-stage-active" class="w-full max-w-xl flex flex-col items-center py-2">
                     <div class="relative mb-3">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-teal-100 border-4 border-ink shadow-comic-sm flex items-center justify-center select-none overflow-hidden">
-                            <!-- 踢足球徽章 -->
                             <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
                                 <circle cx="32" cy="32" r="22" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
                                 <polygon points="32,20 40,27 36,38 28,38 24,27" fill="#F97316" stroke="#0F172A" stroke-width="2"/>
@@ -428,7 +441,7 @@
                     <div class="bg-yellow-100 border-3 border-ink rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h3 class="text-lg sm:text-xl font-black text-ink">子樂完成報默啦！快啲對照答案：</h3>
-                            <p class="text-xs sm:text-sm font-bold text-slate-700">如果有寫錯嘅字，撳一下「標記錯字」，可加入難字急救區。</p>
+                            <p class="text-xs sm:text-sm font-bold text-slate-700">點選詞語或課文中**某一個或數個單字／標點**，即可單獨標記為難字。</p>
                         </div>
                         <button onclick="resetDictStage()" class="comic-btn bg-teal-400 text-ink font-black px-4 py-2 rounded-xl shadow-comic-xs text-sm">
                             再報默一次
@@ -452,7 +465,7 @@
                             本局得分：<span id="game-score-num">0</span> 星
                         </span>
                         <span id="game-pad-count-pill" class="hidden bg-orange-200 text-ink font-black px-3 py-1 rounded-full border-2 border-ink text-xs sm:text-sm">
-                            共 0 個手寫格
+                            共 0 個手寫格（最多 0 星）
                         </span>
                     </div>
 
@@ -467,38 +480,38 @@
                 </div>
 
                 <div id="game-play-area" class="w-full flex flex-col items-center">
-                    <div class="flex flex-wrap items-center justify-center gap-2.5 mb-4">
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 mb-3">
                         <button onclick="speakCurrentGameItem()" class="comic-btn px-6 py-3 rounded-2xl bg-gradient-to-b from-yellow-300 to-amber-400 shadow-comic-sm flex items-center justify-center gap-2">
                             <span class="text-base sm:text-lg font-black text-ink">聽粵語發音（點我重播）</span>
                         </button>
                         <button type="button" onclick="togglePauseSpeech()" id="btn-game-pause" class="comic-btn px-4 py-3 rounded-2xl bg-amber-200 hover:bg-amber-300 shadow-comic-xs text-base font-black text-ink">
                             暫停
                         </button>
+                        <button type="button" onclick="toggleGameEraser()" id="btn-game-eraser" class="comic-btn px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 shadow-comic-xs text-sm sm:text-base font-black text-ink">
+                            工具：畫筆
+                        </button>
                     </div>
+
+                    <p id="game-anti-cheat-tip" class="text-xs font-bold text-slate-600 bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-1.5 mb-3 text-center">
+                        必須在每格手寫板內認真填寫字形（不可亂畫或留白），系統會逐字批改並按答對字數發放星星（每字 1 星）。
+                    </p>
 
                     <div id="game-chinese-handwriting-mode" class="w-full flex flex-col items-center gap-4">
                         <div id="chinese-writing-canvases" class="scroll-pad-area w-full flex flex-wrap items-center justify-center gap-3"></div>
 
                         <div class="flex flex-wrap justify-center gap-3 w-full mt-1">
                             <button type="button" onclick="clearAllChineseCanvases()" class="comic-btn bg-slate-200 hover:bg-slate-300 text-ink font-black px-5 py-3 rounded-2xl shadow-comic-xs text-sm sm:text-base">
-                                清除重寫
+                                全部清除重寫
                             </button>
-                            <button type="button" onclick="revealChineseSelfCheck()" class="comic-btn bg-teal-400 hover:bg-teal-500 text-ink font-black px-7 py-3 rounded-2xl shadow-comic text-base sm:text-lg">
-                                寫完對照答案
+                            <button type="button" onclick="gradeAndRevealGameAnswer()" class="comic-btn bg-teal-400 hover:bg-teal-500 text-ink font-black px-7 py-3 rounded-2xl shadow-comic text-base sm:text-lg">
+                                提交批改並對照答案
                             </button>
                         </div>
 
-                        <div id="chinese-self-check-box" class="hidden w-full max-w-2xl mt-2 p-4 rounded-2xl bg-yellow-50 border-3 border-ink text-center">
-                            <div class="text-xs font-black text-slate-500 mb-1">參考答案</div>
-                            <div id="chinese-answer-display" class="text-xl sm:text-2xl font-black text-ink leading-relaxed mb-3"></div>
-                            <div class="flex flex-wrap justify-center gap-2.5">
-                                <button type="button" onclick="recordChineseResult(true)" class="comic-btn bg-emerald-400 text-ink font-black px-5 py-2 rounded-xl shadow-comic-xs text-sm">
-                                    寫啱咗 (+1 星)
-                                </button>
-                                <button type="button" onclick="recordChineseResult(false)" class="comic-btn bg-rose-500 text-white font-black px-5 py-2 rounded-xl shadow-comic-xs text-sm">
-                                    寫錯／未識
-                                </button>
-                            </div>
+                        <div id="chinese-self-check-box" class="hidden w-full max-w-2xl mt-2 p-4 rounded-2xl bg-yellow-50 border-3 border-ink text-left flex flex-col gap-2.5">
+                            <div class="text-xs font-black text-slate-500">逐字／逐符號批改結果</div>
+                            <div id="chinese-answer-display" class="text-lg sm:text-xl font-black text-ink leading-relaxed"></div>
+                            <div id="chinese-per-char-breakdown" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
                         </div>
                     </div>
 
@@ -519,13 +532,13 @@
 
                     <div class="my-4 bg-yellow-200 border-3 border-ink rounded-3xl p-4 w-full flex justify-around items-center shadow-comic-sm">
                         <div>
-                            <div class="text-xs font-black text-amber-900">答對題數</div>
-                            <div id="victory-score" class="text-3xl font-black text-ink">10 / 10</div>
+                            <div class="text-xs font-black text-amber-900">完全通過題數</div>
+                            <div id="victory-score" class="text-3xl font-black text-ink">0 / 0</div>
                         </div>
                         <div class="h-10 w-1 bg-ink/20 rounded-full"></div>
                         <div>
                             <div class="text-xs font-black text-amber-900">獲得能量星</div>
-                            <div id="victory-stars" class="text-3xl font-black text-orange-600">+10 星</div>
+                            <div id="victory-stars" class="text-3xl font-black text-orange-600">+0 星</div>
                         </div>
                     </div>
 
@@ -675,8 +688,8 @@
 
     <script>
         const TEACHER_PASSWORD = '0000';
+        const PUNCTUATION_CHARS = new Set(['，', '。', '、', '；', '：', '！', '？', '「', '」', '『', '』']);
 
-        // 課文逐字及標點核對：第1次 83 字元、第2次 75 字元、第3次 83 字元
         const INITIAL_UNITS = [
             {
                 id: 'chi_round_1',
@@ -697,7 +710,7 @@
                         part: 'B',
                         label: '(二) 讀默課文 · 第11課第5段',
                         text: '慧娟學姐姐，自己疊被子和收拾房間；慧娟學媽媽，到廚房洗菜和洗碗筷；慧娟學外婆，拿起掃帚，把客廳的灰塵全部掃乾淨。媽媽驚喜地說：「啊，慧娟會做那麼多事，是個大孩子了！」',
-                        note: '共83個字元（83個手寫版）；含6個逗號「，」、1個分號「；」、1個句號「。」、1個冒號「：」、1個前引號「「」、1個感嘆號「！」、1個後引號「」；「慧娟」共4個專名號'
+                        note: '共83個字元（83個手寫版，每字／每標點獨立給1星）；「慧娟」共4個專名號'
                     }
                 ]
             },
@@ -720,7 +733,7 @@
                     { id: 'r2_11', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '解決', note: '兩點水「決」' },
                     { id: 'r2_12', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '半信半疑', note: '注意「疑」字筆順' },
                     { id: 'r2_13', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '掏', note: '提手旁加「缶」' },
-                    { id: 'r2_14', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '挽起', note: '提手旁加「免」' },
+                    { id: 'r2_14', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '挽起', note: '提手旁加「免」；可逐字點選「挽」或「起」標記難字' },
                     { id: 'r2_15', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '趴', note: '足字旁加「八」' },
                     { id: 'r2_16', part: 'A', label: '(一) 讀默詞語 · 第14、15課', text: '一撥', note: '提手旁加「發」' },
                     {
@@ -728,7 +741,7 @@
                         part: 'B',
                         label: '(二) 讀默課文 · 第15課第3-4段節錄',
                         text: '一個小朋友挽起衣袖，趴在洞口，伸手到樹洞裏掏。樹洞很深，摸不到底。怎麼辦呢？這時，另一個小朋友拿來了一根細細長長的竹竿。他把竹竿插到洞裏，使勁地撥着。',
-                        note: '共75個字元（75個手寫版）；含5個逗號「，」、3個句號「。」、1個問號「？」；注意原文「裏」字'
+                        note: '共75個字元（75個手寫版，每字／每標點獨立給1星）；注意原文「裏」字'
                     }
                 ]
             },
@@ -760,7 +773,7 @@
                         part: 'B',
                         label: '(二) 背默課文 · 第6課第9-10段',
                         text: '八小時內只能喝水和果汁，到了下午，明強肚子餓得咕咕叫，但是他心裏想着饑餓的非洲小朋友，便堅持不吃東西。這八小時，使明強懂得了要珍惜眼前的幸福生活，更要愛惜寶貴的糧食。',
-                        note: '共83個字元（83個手寫版）；含6個逗號「，」、2個句號「。」；「明強」2個專名號、「非洲」1個專名號；注意原文「裏」與「饑餓」字形'
+                        note: '共83個字元（83個手寫版，每字／每標點獨立給1星）；注意原文「裏」與「饑餓」字形'
                     }
                 ]
             }
@@ -778,11 +791,9 @@
             return active.length > 0 ? active : [state.units[state.units.length - 1]];
         }
 
-        // 小學生常見運動插畫：0 = 跑步、1 = 踢足球、2 = 打手球
         function getSportSvgForItem(item, idx = 0) {
             const sportKind = idx % 3;
             if (sportKind === 0) {
-                // 跑步小學生
                 return `
                     <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64" fill="none" title="跑步">
                         <circle cx="32" cy="32" r="26" fill="#FFEDD5" stroke="#0F172A" stroke-width="2.5"/>
@@ -793,7 +804,6 @@
                 `;
             }
             if (sportKind === 1) {
-                // 踢足球
                 return `
                     <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64" fill="none" title="踢足球">
                         <circle cx="32" cy="32" r="26" fill="#CCFBF1" stroke="#0F172A" stroke-width="2.5"/>
@@ -804,7 +814,6 @@
                     </svg>
                 `;
             }
-            // 打手球
             return `
                 <svg class="w-14 h-14 shrink-0" viewBox="0 0 64 64" fill="none" title="打手球">
                     <circle cx="32" cy="32" r="26" fill="#FEF9C3" stroke="#0F172A" stroke-width="2.5"/>
@@ -823,12 +832,16 @@
             onlyTricky: false,
             mode: 'flashcards',
             speechRate: 0.5,
+            punctuationPauseSec: 15,
             isPaused: false,
             sfxOn: true,
             stars: 0,
             trickyIds: [],
+            trickyCharMap: {},
             peekMask: false,
             cardGhostGuide: true,
+            cardEraserMode: false,
+            gameEraserMode: false,
             openPracticeCardId: null,
             cardPracticeScores: {},
             recordsUnlocked: false,
@@ -862,6 +875,8 @@
         let voices = [];
         let speechRunId = 0;
         let lastSpokenText = '';
+        let punctCountdownInterval = null;
+        let skipPunctPauseFn = null;
 
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedProgress();
@@ -939,11 +954,13 @@
 
         function loadSavedProgress() {
             try {
-                const raw = localStorage.getItem('zile_p3_sport_chi_v6');
+                const raw = localStorage.getItem('zile_p3_sport_chi_v9');
                 if (raw) {
                     const saved = JSON.parse(raw);
                     if (typeof saved.stars === 'number') state.stars = saved.stars;
                     if (Array.isArray(saved.trickyIds)) state.trickyIds = saved.trickyIds;
+                    if (saved.trickyCharMap && typeof saved.trickyCharMap === 'object') state.trickyCharMap = saved.trickyCharMap;
+                    if (typeof saved.punctuationPauseSec === 'number') state.punctuationPauseSec = saved.punctuationPauseSec;
                     if (typeof saved.totalUsageSeconds === 'number') state.totalUsageSeconds = saved.totalUsageSeconds;
                     if (Array.isArray(saved.usageSessions)) state.usageSessions = saved.usageSessions;
                     if (Array.isArray(saved.answerLogs)) state.answerLogs = saved.answerLogs;
@@ -973,9 +990,11 @@
                     const extras = u.items.filter(it => it.isCustom);
                     if (extras.length) customItems[u.id] = extras;
                 });
-                localStorage.setItem('zile_p3_sport_chi_v6', JSON.stringify({
+                localStorage.setItem('zile_p3_sport_chi_v9', JSON.stringify({
                     stars: state.stars,
                     trickyIds: state.trickyIds,
+                    trickyCharMap: state.trickyCharMap,
+                    punctuationPauseSec: state.punctuationPauseSec,
                     totalUsageSeconds: state.totalUsageSeconds,
                     usageSessions: state.usageSessions,
                     answerLogs: state.answerLogs,
@@ -997,9 +1016,85 @@
                 list = list.filter(it => it.part === state.partFilter);
             }
             if (state.onlyTricky) {
-                list = list.filter(it => state.trickyIds.includes(it.id));
+                list = list.filter(it => {
+                    const charMarks = state.trickyCharMap[it.id] || [];
+                    return state.trickyIds.includes(it.id) || charMarks.length > 0;
+                });
             }
             return list;
+        }
+
+        function getTrickyCharIndices(itemId) {
+            const arr = state.trickyCharMap[itemId];
+            return Array.isArray(arr) ? arr : [];
+        }
+
+        function getTrickyCharsSummary(item) {
+            const chars = Array.from(item.text);
+            const indices = getTrickyCharIndices(item.id);
+            if (indices.length > 0) {
+                return indices
+                    .slice()
+                    .sort((a, b) => a - b)
+                    .map(i => chars[i])
+                    .filter(Boolean);
+            }
+            return [];
+        }
+
+        function toggleSingleCharTricky(itemId, charIdx, event) {
+            if (event) event.stopPropagation();
+            const unit = getCurrentUnit();
+            const item = unit.items.find(x => x.id === itemId);
+            const chars = item ? Array.from(item.text) : [];
+            const ch = chars[charIdx] || '';
+
+            const current = getTrickyCharIndices(itemId);
+            const pos = current.indexOf(charIdx);
+            const next = [...current];
+            if (pos === -1) {
+                next.push(charIdx);
+                playSfx('pop');
+                showToast(`已將「${ch}」標記為難字`);
+            } else {
+                next.splice(pos, 1);
+                showToast(`已取消「${ch}」難字標記`);
+            }
+
+            if (next.length > 0) {
+                state.trickyCharMap[itemId] = next;
+                if (!state.trickyIds.includes(itemId)) {
+                    state.trickyIds.push(itemId);
+                }
+            } else {
+                delete state.trickyCharMap[itemId];
+                state.trickyIds = state.trickyIds.filter(id => id !== itemId);
+            }
+
+            saveProgress();
+            renderAll();
+        }
+
+        function toggleWholeItemTricky(itemId, event) {
+            if (event) event.stopPropagation();
+            const unit = getCurrentUnit();
+            const item = unit.items.find(x => x.id === itemId);
+            const totalChars = item ? Array.from(item.text).length : 0;
+            const currentMarks = getTrickyCharIndices(itemId);
+            const isMarked = state.trickyIds.includes(itemId) || currentMarks.length > 0;
+
+            if (!isMarked) {
+                if (!state.trickyIds.includes(itemId)) state.trickyIds.push(itemId);
+                state.trickyCharMap[itemId] = Array.from({ length: totalChars }, (_, i) => i);
+                playSfx('pop');
+                showToast('已整組標記（亦可點選個別單字精準挑選）');
+            } else {
+                state.trickyIds = state.trickyIds.filter(id => id !== itemId);
+                delete state.trickyCharMap[itemId];
+                showToast('已清除難字標記');
+            }
+            saveProgress();
+            renderAll();
         }
 
         function initSpeechVoices() {
@@ -1037,7 +1132,7 @@
                     window.speechSynthesis.pause();
                 } catch (e) {}
                 syncPauseButtonsUI();
-                showToast('已暫停粵語朗讀');
+                showToast('已暫停粵語朗讀／停頓');
             } else {
                 state.isPaused = false;
                 try {
@@ -1050,8 +1145,118 @@
                     if (lastSpokenText) speakItem(lastSpokenText, 1);
                 }
                 syncPauseButtonsUI();
-                showToast('已繼續粵語朗讀');
+                showToast('已繼續粵語朗讀／停頓');
             }
+        }
+
+        function splitTextByPunctuationSegments(text) {
+            const chars = Array.from(text);
+            const segments = [];
+            let buf = '';
+            for (let i = 0; i < chars.length; i++) {
+                const ch = chars[i];
+                buf += ch;
+                if (PUNCTUATION_CHARS.has(ch)) {
+                    let punctGroup = ch;
+                    while (i + 1 < chars.length && PUNCTUATION_CHARS.has(chars[i + 1])) {
+                        i++;
+                        punctGroup += chars[i];
+                        buf += chars[i];
+                    }
+                    segments.push({
+                        spokenText: buf.replace(/[「」『』]/g, ''),
+                        punctMark: punctGroup,
+                        pauseAfterSec: state.punctuationPauseSec
+                    });
+                    buf = '';
+                }
+            }
+            if (buf.trim()) {
+                segments.push({
+                    spokenText: buf.replace(/[「」『』]/g, ''),
+                    punctMark: '',
+                    pauseAfterSec: 0
+                });
+            }
+            return segments;
+        }
+
+        function clearPunctuationPauseTimer() {
+            if (punctCountdownInterval) {
+                clearInterval(punctCountdownInterval);
+                punctCountdownInterval = null;
+            }
+            skipPunctPauseFn = null;
+            const banner = document.getElementById('punctuation-pause-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function skipPunctuationPauseNow() {
+            if (typeof skipPunctPauseFn === 'function') {
+                const fn = skipPunctPauseFn;
+                clearPunctuationPauseTimer();
+                fn();
+            } else {
+                clearPunctuationPauseTimer();
+            }
+        }
+
+        function runPunctuationPause(punctMark, pauseSec, onComplete, runId) {
+            clearPunctuationPauseTimer();
+            const clampedSec = Math.max(10, Math.min(30, Number(pauseSec) || state.punctuationPauseSec || 15));
+            let remaining = clampedSec;
+
+            const banner = document.getElementById('punctuation-pause-banner');
+            const markLabel = document.getElementById('punct-mark-label');
+            const secEl = document.getElementById('punct-countdown-sec');
+
+            if (banner && markLabel && secEl) {
+                markLabel.textContent = punctMark || '標點';
+                secEl.textContent = String(remaining);
+                banner.classList.remove('hidden');
+            }
+
+            const finishPause = () => {
+                clearPunctuationPauseTimer();
+                if (runId === speechRunId && onComplete) onComplete();
+            };
+
+            skipPunctPauseFn = finishPause;
+
+            punctCountdownInterval = setInterval(() => {
+                if (runId !== speechRunId) {
+                    clearPunctuationPauseTimer();
+                    return;
+                }
+                if (state.isPaused) return;
+                remaining--;
+                if (secEl) secEl.textContent = String(Math.max(0, remaining));
+                if (remaining <= 0) {
+                    finishPause();
+                }
+            }, 1000);
+        }
+
+        function speakSingleUtterance(text, rate, onDone, runId) {
+            const clean = (text || '').trim();
+            if (!clean) {
+                if (onDone) onDone();
+                return;
+            }
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'zh-HK';
+            utter.rate = rate;
+            utter.pitch = 1.05;
+            const v = pickCantoneseVoice();
+            if (v) utter.voice = v;
+
+            utter.onend = () => {
+                if (runId === speechRunId && onDone) onDone();
+            };
+            utter.onerror = () => {
+                if (runId === speechRunId && onDone) onDone();
+            };
+            window.speechSynthesis.speak(utter);
         }
 
         function speakItem(text, times = 1, onDone = null, onEach = null) {
@@ -1061,6 +1266,7 @@
                 return;
             }
 
+            clearPunctuationPauseTimer();
             state.isPaused = false;
             syncPauseButtonsUI();
             lastSpokenText = text;
@@ -1069,45 +1275,70 @@
             const runId = speechRunId;
             window.speechSynthesis.cancel();
 
-            const rate = Math.max(0.1, Math.min(1.0, Number(state.speechRate) || 0.5));
-            let count = 0;
+            const rate = Math.max(0.1, Math.min(1.5, Number(state.speechRate) || 0.5));
+            const segments = splitTextByPunctuationSegments(text);
+            const hasPunctuationPause = segments.some(s => s.pauseAfterSec > 0);
+            let repeatCount = 0;
 
-            function nextSpeak() {
+            function speakSegmentsSequentially(segIdx, afterAllSegments) {
                 if (runId !== speechRunId) return;
-                if (count >= times) {
+                if (segIdx >= segments.length) {
+                    if (afterAllSegments) afterAllSegments();
+                    return;
+                }
+                const seg = segments[segIdx];
+                speakSingleUtterance(seg.spokenText, rate, () => {
+                    if (runId !== speechRunId) return;
+                    if (seg.pauseAfterSec > 0) {
+                        runPunctuationPause(
+                            seg.punctMark,
+                            seg.pauseAfterSec,
+                            () => speakSegmentsSequentially(segIdx + 1, afterAllSegments),
+                            runId
+                        );
+                    } else {
+                        speakSegmentsSequentially(segIdx + 1, afterAllSegments);
+                    }
+                }, runId);
+            }
+
+            function nextRepeat() {
+                if (runId !== speechRunId) return;
+                if (repeatCount >= times) {
+                    clearPunctuationPauseTimer();
                     if (onDone) onDone();
                     return;
                 }
-                count++;
-                if (onEach) onEach(count, times);
+                repeatCount++;
+                if (onEach) onEach(repeatCount, times);
 
-                const utter = new SpeechSynthesisUtterance(text);
-                utter.lang = 'zh-HK';
-                utter.rate = rate;
-                utter.pitch = 1.05;
-                const v = pickCantoneseVoice();
-                if (v) utter.voice = v;
-
-                utter.onend = () => {
-                    if (runId !== speechRunId) return;
-                    if (count < times) {
-                        setTimeout(nextSpeak, 750);
-                    } else if (onDone) {
-                        onDone();
-                    }
-                };
-                utter.onerror = () => {
-                    if (runId === speechRunId && onDone) onDone();
-                };
-
-                window.speechSynthesis.speak(utter);
+                if (hasPunctuationPause) {
+                    speakSegmentsSequentially(0, () => {
+                        if (runId !== speechRunId) return;
+                        if (repeatCount < times) {
+                            setTimeout(nextRepeat, 750);
+                        } else if (onDone) {
+                            onDone();
+                        }
+                    });
+                } else {
+                    speakSingleUtterance(text, rate, () => {
+                        if (runId !== speechRunId) return;
+                        if (repeatCount < times) {
+                            setTimeout(nextRepeat, 750);
+                        } else if (onDone) {
+                            onDone();
+                        }
+                    }, runId);
+                }
             }
 
-            nextSpeak();
+            nextRepeat();
         }
 
         function stopAudioAndTimers() {
             speechRunId++;
+            clearPunctuationPauseTimer();
             state.isPaused = false;
             syncPauseButtonsUI();
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1133,20 +1364,20 @@
             const unit = getCurrentUnit();
             const unitLabel = document.getElementById('mini-win-unit-label');
             const charInfo = document.getElementById('mini-win-char-info');
-            if (unitLabel) unitLabel.textContent = `${unit.shortName} · 速度 ${state.speechRate}x`;
+            if (unitLabel) unitLabel.textContent = `${unit.shortName} · 速度 ${state.speechRate}x · 停頓 ${state.punctuationPauseSec}秒`;
 
             if (state.mode === 'game' && gameState.items[gameState.index]) {
                 const it = gameState.items[gameState.index];
                 const len = Array.from(it.text).length;
-                if (charInfo) charInfo.textContent = `手寫挑戰賽：共 ${len} 個手寫格`;
+                if (charInfo) charInfo.textContent = `手寫挑戰賽：共 ${len} 格（最多 ${len} 星）`;
             } else if (state.mode === 'flashcards' && state.openPracticeCardId) {
                 const it = getFilteredItems().find(x => x.id === state.openPracticeCardId);
                 if (it && charInfo) {
                     const len = Array.from(it.text).length;
-                    charInfo.textContent = `温習字卡寫字練習：共 ${len} 個手寫格`;
+                    charInfo.textContent = `温習字卡寫字練習：共 ${len} 格（每字 1 星）`;
                 }
             } else if (charInfo) {
-                charInfo.textContent = `課文手寫格：第1次83格／第2次75格／第3次83格`;
+                charInfo.textContent = `課文格數：第1次83格／第2次75格／第3次83格`;
             }
         }
 
@@ -1208,6 +1439,7 @@
         }
 
         function addHeroStars(amount) {
+            if (amount <= 0) return;
             state.stars += amount;
             saveProgress();
             document.getElementById('header-star-count').textContent = state.stars;
@@ -1217,6 +1449,12 @@
             ensureValidUpcomingUnit();
             document.getElementById('header-star-count').textContent = state.stars;
             document.getElementById('tricky-count-badge').textContent = state.trickyIds.length;
+
+            const rateSel = document.getElementById('speech-rate-select');
+            if (rateSel) rateSel.value = String(state.speechRate);
+
+            const pauseSel = document.getElementById('punctuation-pause-select');
+            if (pauseSel) pauseSel.value = String(state.punctuationPauseSec);
 
             const upcomingUnits = getUpcomingUnits();
             const currentUnit = getCurrentUnit();
@@ -1284,6 +1522,16 @@
             }
         }
 
+        function changePunctuationPause(val) {
+            const sec = parseInt(val, 10);
+            if (!isNaN(sec) && sec >= 10 && sec <= 30) {
+                state.punctuationPauseSec = sec;
+                saveProgress();
+                showToast(`每逢標點符號將停頓 ${sec} 秒`);
+                updateMiniWindowInfo();
+            }
+        }
+
         function toggleSfx() {
             state.sfxOn = !state.sfxOn;
             document.getElementById('sfx-text').textContent = state.sfxOn ? '音效開' : '靜音';
@@ -1324,21 +1572,239 @@
             updateMiniWindowInfo();
         }
 
-        function toggleTrickyMark(itemId, event) {
-            if (event) event.stopPropagation();
-            const idx = state.trickyIds.indexOf(itemId);
-            if (idx === -1) {
-                state.trickyIds.push(itemId);
-                playSfx('pop');
-                showToast('已加入難字／錯字急救區');
-            } else {
-                state.trickyIds.splice(idx, 1);
-                showToast('已從難字區移除');
+        // ==================== 精準字形與防亂畫手寫批改引擎 ====================
+        function dilateBinaryGrid(grid, size, radius) {
+            const out = new Uint8Array(size * size);
+            for (let y = 0; y < size; y++) {
+                const yMin = Math.max(0, y - radius);
+                const yMax = Math.min(size - 1, y + radius);
+                for (let x = 0; x < size; x++) {
+                    const idx = y * size + x;
+                    if (grid[idx]) {
+                        out[idx] = 1;
+                        continue;
+                    }
+                    const xMin = Math.max(0, x - radius);
+                    const xMax = Math.min(size - 1, x + radius);
+                    let hit = false;
+                    for (let ny = yMin; ny <= yMax && !hit; ny++) {
+                        const rowOff = ny * size;
+                        for (let nx = xMin; nx <= xMax; nx++) {
+                            if (grid[rowOff + nx]) {
+                                hit = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (hit) out[idx] = 1;
+                }
             }
-            saveProgress();
-            renderAll();
+            return out;
         }
 
+        function evaluateCharacterPad(padObj) {
+            const { targetChar, canvas, strokes, hasInk } = padObj;
+            if (!hasInk || !strokes || strokes.length === 0) {
+                return {
+                    char: targetChar,
+                    accuracy: 0,
+                    neatness: 0,
+                    earnedStars: 0,
+                    isCorrect: false,
+                    reason: '未填寫'
+                };
+            }
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // 統計學生筆畫幾何特徵
+            let totalLen = 0;
+            let minX = w, maxX = 0, minY = h, maxY = 0;
+            let ptCount = 0;
+
+            strokes.forEach(st => {
+                for (let i = 0; i < st.length; i++) {
+                    const p = st[i];
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.y > maxY) maxY = p.y;
+                    ptCount++;
+                    if (i > 0) {
+                        totalLen += Math.hypot(p.x - st[i - 1].x, p.y - st[i - 1].y);
+                    }
+                }
+            });
+
+            if (ptCount < 5 || totalLen < 30) {
+                return {
+                    char: targetChar,
+                    accuracy: 12,
+                    neatness: 20,
+                    earnedStars: 0,
+                    isCorrect: false,
+                    reason: '筆畫太少或太短'
+                };
+            }
+
+            const N = 128;
+            const isPunct = PUNCTUATION_CHARS.has(targetChar);
+
+            // 1. 生成標準字元／標點點陣及外接框／重心
+            const refCanvas = document.createElement('canvas');
+            refCanvas.width = N;
+            refCanvas.height = N;
+            const refCtx = refCanvas.getContext('2d');
+            refCtx.fillStyle = '#000000';
+            refCtx.fillRect(0, 0, N, N);
+            refCtx.font = isPunct ? '900 64px "Noto Sans TC", sans-serif' : '900 88px "Noto Sans TC", sans-serif';
+            refCtx.textAlign = 'center';
+            refCtx.textBaseline = 'middle';
+            refCtx.fillStyle = '#FFFFFF';
+            refCtx.fillText(targetChar, N / 2, N / 2 + 3);
+            const refData = refCtx.getImageData(0, 0, N, N).data;
+
+            const refGrid = new Uint8Array(N * N);
+            let refSumX = 0, refSumY = 0, refCount = 0;
+            let rMinX = N, rMaxX = 0, rMinY = N, rMaxY = 0;
+            for (let y = 0; y < N; y++) {
+                for (let x = 0; x < N; x++) {
+                    if (refData[(y * N + x) * 4] > 128) {
+                        refGrid[y * N + x] = 1;
+                        refSumX += x;
+                        refSumY += y;
+                        refCount++;
+                        if (x < rMinX) rMinX = x;
+                        if (x > rMaxX) rMaxX = x;
+                        if (y < rMinY) rMinY = y;
+                        if (y > rMaxY) rMaxY = y;
+                    }
+                }
+            }
+            if (refCount === 0) {
+                return { char: targetChar, accuracy: 100, neatness: 100, earnedStars: 1, isCorrect: true, reason: '字形正確 (+1星)' };
+            }
+            const refCx = refSumX / refCount;
+            const refCy = refSumY / refCount;
+            const refW = Math.max(8, rMaxX - rMinX + 1);
+            const refH = Math.max(8, rMaxY - rMinY + 1);
+
+            // 2. 生成學生筆畫點陣（按比例縮放至 N x N）
+            const scale = N / w;
+            const stuRawCanvas = document.createElement('canvas');
+            stuRawCanvas.width = N;
+            stuRawCanvas.height = N;
+            const stuRawCtx = stuRawCanvas.getContext('2d');
+            stuRawCtx.fillStyle = '#000000';
+            stuRawCtx.fillRect(0, 0, N, N);
+            strokes.forEach(st => {
+                const scaledPts = st.map(p => ({ x: p.x * scale, y: p.y * scale }));
+                drawStrokePoints(stuRawCtx, scaledPts, '#FFFFFF', isPunct ? 8 : 6.5);
+            });
+            const stuRawData = stuRawCtx.getImageData(0, 0, N, N).data;
+
+            let stuSumX = 0, stuSumY = 0, stuCount = 0;
+            let sMinX = N, sMaxX = 0, sMinY = N, sMaxY = 0;
+            for (let y = 0; y < N; y++) {
+                for (let x = 0; x < N; x++) {
+                    if (stuRawData[(y * N + x) * 4] > 128) {
+                        stuSumX += x;
+                        stuSumY += y;
+                        stuCount++;
+                        if (x < sMinX) sMinX = x;
+                        if (x > sMaxX) sMaxX = x;
+                        if (y < sMinY) sMinY = y;
+                        if (y > sMaxY) sMaxY = y;
+                    }
+                }
+            }
+
+            // 防整格塗滿亂畫
+            const fillRatio = stuCount / (N * N);
+            if (fillRatio > 0.55) {
+                return {
+                    char: targetChar,
+                    accuracy: 15,
+                    neatness: 10,
+                    earnedStars: 0,
+                    isCorrect: false,
+                    reason: '塗畫過多，請寫出字形'
+                };
+            }
+
+            const stuW = Math.max(4, sMaxX - sMinX + 1);
+            const stuH = Math.max(4, sMaxY - sMinY + 1);
+
+            // 檢查字形大小比例是否合理（避免只點一小點或畫極扁／極窄亂劃）
+            const wRatio = stuW / refW;
+            const hRatio = stuH / refH;
+            if (!isPunct && (wRatio < 0.42 || hRatio < 0.42 || wRatio > 1.85 || hRatio > 1.85)) {
+                return {
+                    char: targetChar,
+                    accuracy: 28,
+                    neatness: 30,
+                    earnedStars: 0,
+                    isCorrect: false,
+                    reason: '字形結構或大小不符'
+                };
+            }
+
+            const stuCx = stuCount > 0 ? stuSumX / stuCount : N / 2;
+            const stuCy = stuCount > 0 ? stuSumY / stuCount : N / 2;
+            const shiftX = Math.round(refCx - stuCx);
+            const shiftY = Math.round(refCy - stuCy);
+
+            const alignedStuGrid = new Uint8Array(N * N);
+            for (let y = 0; y < N; y++) {
+                const ny = y + shiftY;
+                if (ny < 0 || ny >= N) continue;
+                for (let x = 0; x < N; x++) {
+                    if (stuRawData[(y * N + x) * 4] > 128) {
+                        const nx = x + shiftX;
+                        if (nx >= 0 && nx < N) {
+                            alignedStuGrid[ny * N + nx] = 1;
+                        }
+                    }
+                }
+            }
+
+            // 適度容差（半徑 3 px，防止簡單畫圈或偏離字形拿高分）
+            const refTol = dilateBinaryGrid(refGrid, N, 3);
+            const stuTol = dilateBinaryGrid(alignedStuGrid, N, 3);
+
+            let refHit = 0;
+            let stuHit = 0;
+            for (let i = 0; i < N * N; i++) {
+                if (refGrid[i] && stuTol[i]) refHit++;
+                if (alignedStuGrid[i] && refTol[i]) stuHit++;
+            }
+
+            const coverage = refCount > 0 ? refHit / refCount : 0;
+            const validity = stuCount > 0 ? stuHit / stuCount : 0;
+
+            const rawScore = (coverage * 0.62 + validity * 0.38) * 105;
+            const accuracy = Math.max(10, Math.min(100, Math.round(rawScore)));
+
+            // 必須同時覆蓋足夠字形筆畫及符合字形結構才判為正確（每字 1 星）
+            const isCorrect = accuracy >= 68 && coverage >= 0.60 && validity >= 0.58;
+            const earnedStars = isCorrect ? 1 : 0;
+
+            const spanRatio = Math.max(stuW, stuH) / N;
+            const sizeScore = (spanRatio >= 0.25 && spanRatio <= 0.92) ? 1 : 0.5;
+            const neatness = Math.max(20, Math.min(100, Math.round(validity * 65 + sizeScore * 35)));
+
+            return {
+                char: targetChar,
+                accuracy,
+                neatness,
+                earnedStars,
+                isCorrect,
+                reason: isCorrect ? '字形正確 (+1星)' : '字形錯誤或未寫完整'
+            };
+        }
+
+        // ==================== 模式 1：温習字卡 ====================
         const cardMiniPadRegistry = {};
 
         function getPracticeCharsForItem(item) {
@@ -1354,6 +1820,26 @@
             showToast(state.cardGhostGuide ? '已開啟淡色寫字底影輔助' : '已關閉寫字底影（盲寫挑戰）');
         }
 
+        function toggleCardEraserMode() {
+            state.cardEraserMode = !state.cardEraserMode;
+            if (state.openPracticeCardId) {
+                updateCardEraserBtnUI(state.openPracticeCardId);
+            }
+            showToast(state.cardEraserMode ? '已切換為【擦膠】模式，可局部擦除字跡' : '已切換為【畫筆】模式');
+        }
+
+        function updateCardEraserBtnUI(itemId) {
+            const btn = document.getElementById(`btn-card-eraser-${itemId}`);
+            if (!btn) return;
+            if (state.cardEraserMode) {
+                btn.textContent = '工具：擦膠（開）';
+                btn.className = 'comic-btn bg-rose-400 text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs';
+            } else {
+                btn.textContent = '工具：畫筆';
+                btn.className = 'comic-btn bg-amber-100 hover:bg-amber-200 text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs';
+            }
+        }
+
         function toggleCardPractice(itemId, event) {
             if (event) event.stopPropagation();
             if (state.openPracticeCardId === itemId) {
@@ -1366,6 +1852,22 @@
             if (state.openPracticeCardId) {
                 setTimeout(() => mountCardMiniPractice(state.openPracticeCardId), 30);
             }
+        }
+
+        function renderInteractiveTextSpans(item) {
+            const chars = Array.from(item.text);
+            const markedIndices = getTrickyCharIndices(item.id);
+            return chars.map((ch, idx) => {
+                const isMarked = markedIndices.includes(idx);
+                return `
+                    <button type="button"
+                        onclick="toggleSingleCharTricky('${item.id}', ${idx}, event)"
+                        title="點選單獨標記／取消「${escapeHtml(ch)}」為難字"
+                        class="inline-flex items-center justify-center min-w-[1.6rem] px-0.5 mx-[1px] rounded-md transition-colors ${isMarked ? 'bg-rose-500 text-white ring-2 ring-ink' : 'hover:bg-yellow-200 text-ink'}">
+                        ${escapeHtml(ch)}
+                    </button>
+                `;
+            }).join('');
         }
 
         function renderFlashcards() {
@@ -1383,7 +1885,8 @@
             }
 
             container.innerHTML = items.map((item, idx) => {
-                const isTricky = state.trickyIds.includes(item.id);
+                const markedChars = getTrickyCharsSummary(item);
+                const isTricky = state.trickyIds.includes(item.id) || markedChars.length > 0;
                 const isMasked = state.peekMask;
                 const isPartB = item.part === 'B';
                 const isPracticeOpen = state.openPracticeCardId === item.id;
@@ -1394,15 +1897,22 @@
                 let visualHelperHtml = '';
                 if (!isPartB) {
                     const chars = Array.from(item.text);
+                    const markedIndices = getTrickyCharIndices(item.id);
                     visualHelperHtml = `
                         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 my-2">
                             ${sportSvg}
                             <div class="flex flex-wrap items-center justify-center gap-2">
-                                ${chars.map(ch => `
-                                    <div class="tian-zi-ge w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center text-4xl sm:text-5xl font-black text-ink select-none">
-                                        <span class="relative z-10">${escapeHtml(ch)}</span>
-                                    </div>
-                                `).join('')}
+                                ${chars.map((ch, cIdx) => {
+                                    const charMarked = markedIndices.includes(cIdx);
+                                    return `
+                                        <button type="button"
+                                            onclick="toggleSingleCharTricky('${item.id}', ${cIdx}, event)"
+                                            title="點選單獨標記／取消「${escapeHtml(ch)}」為難字"
+                                            class="tian-zi-ge w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center text-4xl sm:text-5xl font-black select-none ${charMarked ? '!border-rose-600 !bg-rose-100 text-rose-700' : 'text-ink hover:bg-yellow-50'}">
+                                            <span class="relative z-10">${escapeHtml(ch)}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
                             </div>
                         </div>
                     `;
@@ -1412,20 +1922,26 @@
                             <div class="flex items-center justify-center gap-2 flex-wrap">
                                 ${sportSvg}
                                 <span class="text-xs font-black bg-orange-100 text-orange-900 px-2.5 py-1 rounded-full border border-orange-300">
-                                    課文共 ${totalChars} 個手寫格
+                                    課文共 ${totalChars} 個字元（最多 ${totalChars} 星）
                                 </span>
                             </div>
-                            <div class="text-base sm:text-lg font-black text-ink leading-relaxed text-left bg-teal-50/50 p-3 rounded-2xl border-2 border-teal-200 w-full">
-                                ${escapeHtml(item.text)}
+                            <div onclick="event.stopPropagation()" class="text-base sm:text-lg font-black leading-relaxed text-left bg-teal-50/50 p-3 rounded-2xl border-2 border-teal-200 w-full">
+                                ${renderInteractiveTextSpans(item)}
                             </div>
                         </div>
                     `;
                 }
 
                 const scoreBadgeHtml = lastScore ? `
-                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-ink ${lastScore.passed ? 'bg-emerald-300 text-ink' : 'bg-amber-200 text-ink'}">
-                        上次評分：正${lastScore.accuracy}分 · 端${lastScore.neatness}分
+                    <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border border-ink ${lastScore.earnedStars === totalChars ? 'bg-emerald-300 text-ink' : 'bg-amber-200 text-ink'}">
+                        上次得分：+${lastScore.earnedStars}/${totalChars} 星
                     </span>
+                ` : '';
+
+                const trickyTagHtml = markedChars.length > 0 ? `
+                    <div class="text-xs font-black text-rose-700 bg-rose-100 border border-rose-300 px-3 py-1 rounded-xl">
+                        已標記單字／符號：${markedChars.map(c => `「${escapeHtml(c)}」`).join('、')}（點字可逐一取消）
+                    </div>
                 ` : '';
 
                 return `
@@ -1441,8 +1957,8 @@
                                 ${scoreBadgeHtml}
                             </div>
 
-                            <button onclick="toggleTrickyMark('${item.id}', event)" class="comic-btn px-2.5 py-1 rounded-xl text-xs font-black shadow-comic-xs ${isTricky ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-yellow-200'}">
-                                ${isTricky ? '難字已標記' : '標記難字'}
+                            <button onclick="toggleWholeItemTricky('${item.id}', event)" class="comic-btn px-2.5 py-1 rounded-xl text-xs font-black shadow-comic-xs ${isTricky ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-yellow-200'}">
+                                ${isTricky ? '難字已標記' : '全組標記'}
                             </button>
                         </div>
 
@@ -1456,17 +1972,22 @@
                             </div>
                         </div>
 
+                        ${trickyTagHtml}
+
                         <div id="mini-practice-box-${item.id}" onclick="event.stopPropagation()" class="${isPracticeOpen ? '' : 'hidden'} bg-teal-50/90 border-2 border-ink rounded-2xl p-3 flex flex-col gap-3 cursor-default">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
                                 <span class="text-xs sm:text-sm font-black text-teal-950">
-                                    寫字小練習（共 ${totalChars} 個手寫版，可上下捲動）
+                                    寫字小練習（共 ${totalChars} 格 · 每格獨立給 1 星）
                                 </span>
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" id="btn-card-eraser-${item.id}" onclick="toggleCardEraserMode()" class="comic-btn ${state.cardEraserMode ? 'bg-rose-400' : 'bg-amber-100 hover:bg-amber-200'} text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs">
+                                        ${state.cardEraserMode ? '工具：擦膠（開）' : '工具：畫筆'}
+                                    </button>
                                     <button type="button" onclick="toggleMiniWindow(true)" class="comic-btn bg-teal-200 hover:bg-teal-300 text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs">
                                         迷你視窗
                                     </button>
                                     <button type="button" onclick="clearCardMiniPractice('${item.id}')" class="comic-btn bg-white hover:bg-slate-100 text-ink font-black px-2.5 py-1 rounded-lg shadow-comic-xs text-xs">
-                                        清除字跡
+                                        全部清除
                                     </button>
                                 </div>
                             </div>
@@ -1474,7 +1995,7 @@
                             <div id="mini-canvases-wrap-${item.id}" class="scroll-pad-area flex flex-wrap items-center justify-center gap-2.5"></div>
 
                             <button type="button" onclick="gradeCardMiniPractice('${item.id}')" class="comic-btn w-full bg-emerald-400 hover:bg-emerald-500 text-ink font-black py-2 rounded-xl shadow-comic-xs text-sm">
-                                自動核對並評分（正確度 + 端正度）
+                                逐字獨立批改並發放星星（每字 1 星）
                             </button>
 
                             <div id="mini-score-result-${item.id}" class="hidden rounded-xl border-2 border-ink p-3 bg-white text-left flex flex-col gap-2"></div>
@@ -1527,7 +2048,7 @@
 
                 const label = document.createElement('span');
                 label.className = 'text-[10px] font-black text-slate-600';
-                label.textContent = `${idx + 1}`;
+                label.textContent = `${idx + 1}. ${ch}`;
 
                 box.appendChild(canvas);
                 box.appendChild(label);
@@ -1540,18 +2061,19 @@
                     ctx,
                     strokes: [],
                     currentStroke: null,
-                    hasInk: false
+                    hasInk: false,
+                    isEraser: () => state.cardEraserMode
                 };
 
-                redrawMiniPad(padObj);
-                attachMiniPadEvents(padObj);
+                redrawPadWithGuide(padObj, state.cardGhostGuide);
+                attachStrokeOrEraseEvents(padObj, () => redrawPadWithGuide(padObj, state.cardGhostGuide));
                 padList.push(padObj);
             });
 
             cardMiniPadRegistry[itemId] = padList;
         }
 
-        function redrawMiniPad(padObj) {
+        function redrawPadWithGuide(padObj, showGhost) {
             const { targetChar, canvas, ctx, strokes, currentStroke } = padObj;
             const w = canvas.width;
             const h = canvas.height;
@@ -1572,9 +2094,11 @@
             ctx.stroke();
             ctx.restore();
 
-            if (state.cardGhostGuide) {
+            if (showGhost) {
                 ctx.save();
-                ctx.font = '900 156px "Noto Sans TC", sans-serif';
+                ctx.font = PUNCTUATION_CHARS.has(targetChar)
+                    ? '900 120px "Noto Sans TC", sans-serif'
+                    : '900 156px "Noto Sans TC", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.11)';
@@ -1583,9 +2107,98 @@
             }
 
             strokes.forEach(st => drawStrokePoints(ctx, st, '#0F172A', 13));
-            if (currentStroke && currentStroke.length > 0) {
+            if (currentStroke && currentStroke.length > 0 && !padObj.isEraser()) {
                 drawStrokePoints(ctx, currentStroke, '#0F172A', 13);
             }
+        }
+
+        function eraseAtPoint(padObj, pt, radius = 24) {
+            const nextStrokes = [];
+            let anyRemainingInk = false;
+
+            padObj.strokes.forEach(st => {
+                let currentSeg = [];
+                st.forEach(p => {
+                    const dist = Math.hypot(p.x - pt.x, p.y - pt.y);
+                    if (dist > radius) {
+                        currentSeg.push(p);
+                        anyRemainingInk = true;
+                    } else {
+                        if (currentSeg.length > 0) {
+                            nextStrokes.push(currentSeg);
+                            currentSeg = [];
+                        }
+                    }
+                });
+                if (currentSeg.length > 0) {
+                    nextStrokes.push(currentSeg);
+                }
+            });
+
+            padObj.strokes = nextStrokes;
+            padObj.hasInk = anyRemainingInk;
+        }
+
+        function attachStrokeOrEraseEvents(padObj, onRedraw) {
+            const { canvas } = padObj;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: ((clientX - rect.left) / rect.width) * canvas.width,
+                    y: ((clientY - rect.top) / rect.height) * canvas.height
+                };
+            };
+
+            const onDown = (e) => {
+                if (padObj.isLocked && padObj.isLocked()) return;
+                e.preventDefault();
+                const pt = getPos(e);
+                if (padObj.isEraser && padObj.isEraser()) {
+                    padObj.erasing = true;
+                    eraseAtPoint(padObj, pt, 26);
+                    onRedraw();
+                } else {
+                    padObj.currentStroke = [pt];
+                    padObj.hasInk = true;
+                    onRedraw();
+                }
+            };
+
+            const onMove = (e) => {
+                if (padObj.isLocked && padObj.isLocked()) return;
+                const pt = getPos(e);
+                if (padObj.isEraser && padObj.isEraser()) {
+                    if (!padObj.erasing) return;
+                    e.preventDefault();
+                    eraseAtPoint(padObj, pt, 26);
+                    onRedraw();
+                } else {
+                    if (!padObj.currentStroke) return;
+                    e.preventDefault();
+                    padObj.currentStroke.push(pt);
+                    onRedraw();
+                }
+            };
+
+            const onUp = () => {
+                padObj.erasing = false;
+                if (!padObj.currentStroke) return;
+                if (padObj.currentStroke.length > 0) {
+                    padObj.strokes.push(padObj.currentStroke);
+                }
+                padObj.currentStroke = null;
+                onRedraw();
+            };
+
+            canvas.addEventListener('mousedown', onDown);
+            canvas.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            canvas.addEventListener('touchmove', onMove, { passive: false });
+            canvas.addEventListener('touchend', onUp);
         }
 
         function drawStrokePoints(ctx, pts, color, width) {
@@ -1608,58 +2221,13 @@
             ctx.restore();
         }
 
-        function attachMiniPadEvents(padObj) {
-            const { canvas } = padObj;
-
-            const getPos = (e) => {
-                const rect = canvas.getBoundingClientRect();
-                const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-                return {
-                    x: ((clientX - rect.left) / rect.width) * canvas.width,
-                    y: ((clientY - rect.top) / rect.height) * canvas.height
-                };
-            };
-
-            const onDown = (e) => {
-                e.preventDefault();
-                const pt = getPos(e);
-                padObj.currentStroke = [pt];
-                padObj.hasInk = true;
-                redrawMiniPad(padObj);
-            };
-
-            const onMove = (e) => {
-                if (!padObj.currentStroke) return;
-                e.preventDefault();
-                padObj.currentStroke.push(getPos(e));
-                redrawMiniPad(padObj);
-            };
-
-            const onUp = () => {
-                if (!padObj.currentStroke) return;
-                if (padObj.currentStroke.length > 0) {
-                    padObj.strokes.push(padObj.currentStroke);
-                }
-                padObj.currentStroke = null;
-                redrawMiniPad(padObj);
-            };
-
-            canvas.addEventListener('mousedown', onDown);
-            canvas.addEventListener('mousemove', onMove);
-            window.addEventListener('mouseup', onUp);
-            canvas.addEventListener('touchstart', onDown, { passive: false });
-            canvas.addEventListener('touchmove', onMove, { passive: false });
-            canvas.addEventListener('touchend', onUp);
-        }
-
         function clearCardMiniPractice(itemId) {
             const pads = cardMiniPadRegistry[itemId] || [];
             pads.forEach(p => {
                 p.strokes = [];
                 p.currentStroke = null;
                 p.hasInk = false;
-                redrawMiniPad(p);
+                redrawPadWithGuide(p, state.cardGhostGuide);
             });
             const resBox = document.getElementById(`mini-score-result-${itemId}`);
             if (resBox) {
@@ -1667,111 +2235,6 @@
                 resBox.innerHTML = '';
             }
             playSfx('pop');
-        }
-
-        function evaluateSingleCharacterPad(padObj) {
-            const { targetChar, canvas, strokes, hasInk } = padObj;
-            if (!hasInk || strokes.length === 0) {
-                return {
-                    char: targetChar,
-                    accuracy: 0,
-                    neatness: 0,
-                    isCorrect: false,
-                    neatLabel: '未書寫'
-                };
-            }
-
-            const w = canvas.width;
-            const h = canvas.height;
-
-            const refCanvas = document.createElement('canvas');
-            refCanvas.width = w;
-            refCanvas.height = h;
-            const refCtx = refCanvas.getContext('2d');
-            refCtx.fillStyle = '#000000';
-            refCtx.fillRect(0, 0, w, h);
-            refCtx.font = '900 156px "Noto Sans TC", sans-serif';
-            refCtx.textAlign = 'center';
-            refCtx.textBaseline = 'middle';
-            refCtx.fillStyle = '#FFFFFF';
-            refCtx.fillText(targetChar, w / 2, h / 2 + 6);
-            const refPixels = refCtx.getImageData(0, 0, w, h).data;
-
-            const stuCanvas = document.createElement('canvas');
-            stuCanvas.width = w;
-            stuCanvas.height = h;
-            const stuCtx = stuCanvas.getContext('2d');
-            stuCtx.fillStyle = '#000000';
-            stuCtx.fillRect(0, 0, w, h);
-            strokes.forEach(st => drawStrokePoints(stuCtx, st, '#FFFFFF', 14));
-            const stuPixels = stuCtx.getImageData(0, 0, w, h).data;
-
-            let refCount = 0;
-            let stuCount = 0;
-            let overlapCount = 0;
-            let outsideMarginCount = 0;
-            let sumX = 0;
-            let sumY = 0;
-            let minX = w, maxX = 0, minY = h, maxY = 0;
-            const margin = 14;
-
-            for (let y = 0; y < h; y += 2) {
-                for (let x = 0; x < w; x += 2) {
-                    const idx = (y * w + x) * 4;
-                    const isRef = refPixels[idx] > 128;
-                    const isStu = stuPixels[idx] > 128;
-                    if (isRef) refCount++;
-                    if (isStu) {
-                        stuCount++;
-                        sumX += x;
-                        sumY += y;
-                        if (x < minX) minX = x;
-                        if (x > maxX) maxX = x;
-                        if (y < minY) minY = y;
-                        if (y > maxY) maxY = y;
-                        if (isRef) overlapCount++;
-                        if (x < margin || x > w - margin || y < margin || y > h - margin) {
-                            outsideMarginCount++;
-                        }
-                    }
-                }
-            }
-
-            const recall = refCount > 0 ? overlapCount / refCount : 0;
-            const precision = stuCount > 0 ? overlapCount / stuCount : 0;
-            const f1 = (recall + precision) > 0 ? (2 * recall * precision) / (recall + precision) : 0;
-
-            const strokeBonus = Math.min(1, strokes.length / 2);
-            let accuracyRaw = Math.round((f1 * 0.72 + recall * 0.28) * 115 + (strokes.length >= 2 ? 6 : 0) * strokeBonus);
-            const accuracy = Math.max(15, Math.min(100, accuracyRaw));
-            const isCorrect = accuracy >= 62 && strokes.length >= 1;
-
-            const cx = stuCount > 0 ? sumX / stuCount : w / 2;
-            const cy = stuCount > 0 ? sumY / stuCount : h / 2;
-            const centerOffset = Math.hypot(cx - w / 2, cy - h / 2) / (w * 0.35);
-            const centerScore = Math.max(0, 1 - centerOffset);
-
-            const boxW = Math.max(1, maxX - minX);
-            const boxH = Math.max(1, maxY - minY);
-            const spanRatio = Math.max(boxW, boxH) / w;
-            const sizeScore = (spanRatio >= 0.32 && spanRatio <= 0.88) ? 1 : Math.max(0.2, 1 - Math.abs(spanRatio - 0.62));
-
-            const outRatio = stuCount > 0 ? outsideMarginCount / stuCount : 0;
-            const outPenalty = Math.min(35, outRatio * 140);
-
-            const neatness = Math.max(20, Math.min(100, Math.round(centerScore * 45 + sizeScore * 40 + precision * 15 - outPenalty)));
-
-            let neatLabel = '端正工整';
-            if (neatness < 60) neatLabel = '偏斜／出界，再執靚少少';
-            else if (neatness < 80) neatLabel = '大致端正';
-
-            return {
-                char: targetChar,
-                accuracy,
-                neatness,
-                isCorrect,
-                neatLabel
-            };
         }
 
         function gradeCardMiniPractice(itemId) {
@@ -1782,32 +2245,42 @@
 
             const drawnPads = pads.filter(p => p.hasInk);
             if (drawnPads.length === 0) {
-                showToast('請先在格子入面寫字，再撳評分', 'error');
+                showToast('請先在格子入面寫字，再撳批改', 'error');
                 return;
             }
 
-            const results = drawnPads.map(evaluateSingleCharacterPad);
-            const avgAccuracy = Math.round(results.reduce((s, r) => s + r.accuracy, 0) / results.length);
-            const avgNeatness = Math.round(results.reduce((s, r) => s + r.neatness, 0) / results.length);
-            const allCorrect = results.every(r => r.isCorrect);
-            const passed = allCorrect && avgAccuracy >= 62;
+            const perPadResults = pads.map(evaluateCharacterPad);
+            const earnedStars = perPadResults.reduce((sum, r) => sum + r.earnedStars, 0);
+            const maxStars = pads.length;
+            const correctCount = perPadResults.filter(r => r.isCorrect).length;
 
             state.cardPracticeScores[item.id] = {
-                accuracy: avgAccuracy,
-                neatness: avgNeatness,
-                passed
+                earnedStars,
+                maxStars,
+                correctCount
             };
 
-            recordStudentAnswer(item, passed, `寫字小練習（已寫${drawnPads.length}/${pads.length}格 · 正確度${avgAccuracy}分／端正度${avgNeatness}分）`);
+            recordStudentAnswer(
+                item,
+                earnedStars === maxStars,
+                `寫字小練習（答對 ${correctCount}/${maxStars} 字元 · 獲 +${earnedStars} 星）`
+            );
 
-            if (passed) {
-                addHeroStars(1);
+            if (earnedStars > 0) {
+                addHeroStars(earnedStars);
                 playSfx('win');
             } else {
                 playSfx('oops');
-                if (!state.trickyIds.includes(item.id)) {
-                    state.trickyIds.push(item.id);
-                }
+            }
+
+            const wrongIndices = perPadResults
+                .map((r, i) => (!r.isCorrect ? i : -1))
+                .filter(i => i !== -1);
+            if (wrongIndices.length > 0) {
+                const existing = new Set(getTrickyCharIndices(item.id));
+                wrongIndices.forEach(i => existing.add(i));
+                state.trickyCharMap[item.id] = Array.from(existing);
+                if (!state.trickyIds.includes(item.id)) state.trickyIds.push(item.id);
             }
 
             saveProgress();
@@ -1816,17 +2289,17 @@
             resBox.classList.remove('hidden');
             resBox.innerHTML = `
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-sm font-black ${passed ? 'text-emerald-800' : 'text-rose-700'}">
-                        ${passed ? '核對通過！寫得唔錯 (+1 金牌星)' : '需要再練一一練（已加入難字急救區）'}
+                    <span class="text-sm font-black ${earnedStars > 0 ? 'text-emerald-800' : 'text-rose-700'}">
+                        ${earnedStars > 0 ? `獨立批改完成：答對 ${correctCount}/${maxStars} 字元，發放 +${earnedStars} 粒金牌星` : '暫未有字元通過批改，請調整字形再試'}
                     </span>
                     <span class="text-xs font-black bg-yellow-200 border border-ink px-2.5 py-0.5 rounded-full">
-                        正確度：${avgAccuracy}分 · 端正度：${avgNeatness}分
+                        本題得分：+${earnedStars} / ${maxStars} 星
                     </span>
                 </div>
-                <div class="flex flex-wrap gap-1.5 mt-1 max-h-36 overflow-y-auto">
-                    ${results.map(r => `
+                <div class="flex flex-wrap gap-1.5 mt-1 max-h-40 overflow-y-auto">
+                    ${perPadResults.map((r, idx) => `
                         <span class="text-xs font-bold px-2.5 py-1 rounded-lg border border-ink ${r.isCorrect ? 'bg-emerald-50 text-emerald-950' : 'bg-rose-50 text-rose-950'}">
-                            「${escapeHtml(r.char)}」：正${r.accuracy}分 · ${r.neatLabel} (${r.neatness}分)
+                            #${idx + 1}「${escapeHtml(r.char)}」：${r.isCorrect ? '✓ +1星' : '✗ 0星'}（正${r.accuracy}分·${r.reason}）
                         </span>
                     `).join('')}
                 </div>
@@ -1872,6 +2345,7 @@
             step();
         }
 
+        // ==================== 模式 2：模擬真人報默 ====================
         function resetDictStage() {
             stopAudioAndTimers();
             dictState.items = getFilteredItems();
@@ -2039,27 +2513,56 @@
 
             const grid = document.getElementById('dict-check-grid');
             grid.innerHTML = dictState.items.map((item, idx) => {
-                const isTricky = state.trickyIds.includes(item.id);
+                const chars = Array.from(item.text);
+                const markedIndices = getTrickyCharIndices(item.id);
+                const isTricky = state.trickyIds.includes(item.id) || markedIndices.length > 0;
                 return `
-                    <div class="bg-yellow-50 border-3 border-ink rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-comic-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-full bg-yellow-300 border-2 border-ink font-black text-xs flex items-center justify-center shrink-0">
-                                ${idx + 1}
-                            </span>
-                            <div>
-                                <div class="text-base sm:text-lg font-black text-ink">${escapeHtml(item.text)}</div>
-                                <div class="text-xs font-bold text-slate-500">${escapeHtml(item.label)}</div>
+                    <div class="bg-yellow-50 border-3 border-ink rounded-2xl p-3.5 flex flex-col gap-2 shadow-comic-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-yellow-300 border-2 border-ink font-black text-xs flex items-center justify-center shrink-0">
+                                    ${idx + 1}
+                                </span>
+                                <span class="text-xs font-bold text-slate-500">${escapeHtml(item.label)}</span>
                             </div>
+                            <button onclick="toggleWholeItemTricky('${item.id}', event); showDictCheckSheet();" class="comic-btn px-2.5 py-1 rounded-xl text-xs font-black shadow-comic-xs shrink-0 ${isTricky ? 'bg-rose-500 text-white' : 'bg-white text-rose-700'}">
+                                ${isTricky ? '已記錯字' : '全組標記'}
+                            </button>
                         </div>
-                        <button onclick="toggleTrickyMark('${item.id}', event); showDictCheckSheet();" class="comic-btn px-3 py-1.5 rounded-xl text-xs font-black shadow-comic-xs shrink-0 ${isTricky ? 'bg-rose-500 text-white' : 'bg-white text-rose-700'}">
-                            ${isTricky ? '已記錯字' : '標記錯字'}
-                        </button>
+                        <div class="text-base sm:text-lg font-black leading-relaxed bg-white p-2 rounded-xl border border-amber-200">
+                            ${chars.map((ch, cIdx) => {
+                                const cMarked = markedIndices.includes(cIdx);
+                                return `
+                                    <button type="button"
+                                        onclick="toggleSingleCharTricky('${item.id}', ${cIdx}, event); showDictCheckSheet();"
+                                        title="點選單獨標記／取消「${escapeHtml(ch)}」"
+                                        class="inline-flex items-center justify-center min-w-[1.5rem] px-0.5 mx-[1px] rounded ${cMarked ? 'bg-rose-500 text-white' : 'hover:bg-yellow-200 text-ink'}">
+                                        ${escapeHtml(ch)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
-        let chineseCanvasContexts = [];
+        // ==================== 模式 3：手寫挑戰賽 ====================
+        let gamePadRegistry = [];
+
+        function toggleGameEraser() {
+            state.gameEraserMode = !state.gameEraserMode;
+            const btn = document.getElementById('btn-game-eraser');
+            if (!btn) return;
+            if (state.gameEraserMode) {
+                btn.textContent = '工具：擦膠（開）';
+                btn.className = 'comic-btn px-4 py-3 rounded-2xl bg-rose-400 shadow-comic-xs text-sm sm:text-base font-black text-ink';
+            } else {
+                btn.textContent = '工具：畫筆';
+                btn.className = 'comic-btn px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 shadow-comic-xs text-sm sm:text-base font-black text-ink';
+            }
+            showToast(state.gameEraserMode ? '已切換為【擦膠】模式，可局部擦除筆畫' : '已切換為【畫筆】模式');
+        }
 
         function startGame(onlyMissed = false) {
             stopAudioAndTimers();
@@ -2098,13 +2601,11 @@
 
             const padPill = document.getElementById('game-pad-count-pill');
             padPill.classList.remove('hidden');
-            padPill.textContent = item.part === 'B'
-                ? `課文共 ${padCount} 個字元（${padCount} 個手寫格）`
-                : `共 ${padCount} 個手寫格`;
+            padPill.textContent = `共 ${padCount} 格（最多 ${padCount} 星）`;
 
             document.getElementById('game-mode-badge').textContent = item.part === 'B'
-                ? `課文手寫版（${padCount} 格）`
-                : '純聽粵語手寫';
+                ? `課文手寫版（${padCount} 格 · 最多 ${padCount} 星）`
+                : `純聽粵語手寫（${padCount} 格 · 最多 ${padCount} 星）`;
             document.getElementById('chinese-self-check-box').classList.add('hidden');
 
             buildChineseHandwritingPad(item);
@@ -2118,13 +2619,14 @@
         function buildChineseHandwritingPad(item) {
             const container = document.getElementById('chinese-writing-canvases');
             container.innerHTML = '';
-            chineseCanvasContexts = [];
+            gamePadRegistry = [];
 
             const chars = Array.from(item.text);
             const padCount = chars.length;
             const isPassage = item.part === 'B' || padCount > 8;
 
             for (let i = 0; i < padCount; i++) {
+                const targetChar = chars[i];
                 const cellWrap = document.createElement('div');
                 cellWrap.className = 'relative flex flex-col items-center';
 
@@ -2146,149 +2648,119 @@
 
                 const idxBadge = document.createElement('span');
                 idxBadge.className = 'text-[10px] font-black text-slate-500 mt-0.5 select-none';
-                idxBadge.textContent = `${i + 1}`;
+                idxBadge.textContent = `第 ${i + 1} 格`;
 
                 cellWrap.appendChild(canvas);
                 cellWrap.appendChild(idxBadge);
                 container.appendChild(cellWrap);
 
                 const ctx = canvas.getContext('2d');
-                drawCanvasGridLines(ctx, canvas.width, canvas.height);
-
-                let drawing = false;
-                let lastX = 0;
-                let lastY = 0;
-
-                const getPos = (e) => {
-                    const rect = canvas.getBoundingClientRect();
-                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                    return {
-                        x: ((clientX - rect.left) / rect.width) * canvas.width,
-                        y: ((clientY - rect.top) / rect.height) * canvas.height
-                    };
+                const padObj = {
+                    index: i,
+                    targetChar,
+                    canvas,
+                    ctx,
+                    strokes: [],
+                    currentStroke: null,
+                    hasInk: false,
+                    isEraser: () => state.gameEraserMode,
+                    isLocked: () => gameState.answered
                 };
 
-                const startDraw = (e) => {
-                    if (gameState.answered) return;
-                    e.preventDefault();
-                    drawing = true;
-                    const pos = getPos(e);
-                    lastX = pos.x;
-                    lastY = pos.y;
-                };
-
-                const moveDraw = (e) => {
-                    if (!drawing || gameState.answered) return;
-                    e.preventDefault();
-                    const pos = getPos(e);
-                    ctx.strokeStyle = '#0F172A';
-                    ctx.lineWidth = isPassage ? 16 : 14;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(lastX, lastY);
-                    ctx.lineTo(pos.x, pos.y);
-                    ctx.stroke();
-                    lastX = pos.x;
-                    lastY = pos.y;
-                };
-
-                const endDraw = () => {
-                    drawing = false;
-                };
-
-                canvas.addEventListener('mousedown', startDraw);
-                canvas.addEventListener('mousemove', moveDraw);
-                window.addEventListener('mouseup', endDraw);
-                canvas.addEventListener('touchstart', startDraw, { passive: false });
-                canvas.addEventListener('touchmove', moveDraw, { passive: false });
-                canvas.addEventListener('touchend', endDraw);
-
-                chineseCanvasContexts.push({ canvas, ctx });
+                redrawPadWithGuide(padObj, false);
+                attachStrokeOrEraseEvents(padObj, () => redrawPadWithGuide(padObj, false));
+                gamePadRegistry.push(padObj);
             }
-        }
-
-        function drawCanvasGridLines(ctx, w, h) {
-            ctx.clearRect(0, 0, w, h);
-            ctx.save();
-            ctx.setLineDash([8, 8]);
-            ctx.strokeStyle = '#FDBA74';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(w / 2, 0);
-            ctx.lineTo(w / 2, h);
-            ctx.moveTo(0, h / 2);
-            ctx.lineTo(w, h / 2);
-            ctx.stroke();
-            ctx.restore();
         }
 
         function clearAllChineseCanvases() {
             if (gameState.answered) return;
-            chineseCanvasContexts.forEach(({ canvas, ctx }) => {
-                drawCanvasGridLines(ctx, canvas.width, canvas.height);
+            gamePadRegistry.forEach(p => {
+                p.strokes = [];
+                p.currentStroke = null;
+                p.hasInk = false;
+                redrawPadWithGuide(p, false);
             });
             playSfx('pop');
         }
 
-        function revealChineseSelfCheck() {
-            const item = gameState.items[gameState.index];
-            document.getElementById('chinese-answer-display').textContent = item.text;
-            document.getElementById('chinese-self-check-box').classList.remove('hidden');
-        }
-
-        function recordChineseResult(isCorrect) {
+        function gradeAndRevealGameAnswer() {
             if (gameState.answered) return;
-            finishGameQuestion(isCorrect, '（手寫作答）');
-        }
+            if (!gamePadRegistry.length) return;
 
-        function speakCurrentGameItem() {
+            const emptyCount = gamePadRegistry.filter(p => !p.hasInk || p.strokes.length === 0).length;
+            if (emptyCount > 0) {
+                playSfx('oops');
+                showToast(`仲有 ${emptyCount} 個手寫格未填字！必須全部填寫先可以批改對照答案。`, 'error');
+                return;
+            }
+
             const item = gameState.items[gameState.index];
-            if (item) speakItem(item.text, 1);
-        }
+            const results = gamePadRegistry.map(evaluateCharacterPad);
+            const totalChars = results.length;
+            const earnedStars = results.reduce((sum, r) => sum + r.earnedStars, 0);
+            const correctCount = results.filter(r => r.isCorrect).length;
+            const allCorrect = correctCount === totalChars;
 
-        function finishGameQuestion(isCorrect, userAnswer = '') {
+            document.getElementById('chinese-answer-display').textContent = item.text;
+            const breakdownEl = document.getElementById('chinese-per-char-breakdown');
+            breakdownEl.innerHTML = results.map((r, i) => `
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg border border-ink ${r.isCorrect ? 'bg-emerald-100 text-emerald-950' : 'bg-rose-100 text-rose-950'}">
+                    #${i + 1}「${escapeHtml(r.char)}」：${r.isCorrect ? '✓ +1星' : '✗ 0星'}（正${r.accuracy}分·${r.reason}）
+                </span>
+            `).join('');
+            document.getElementById('chinese-self-check-box').classList.remove('hidden');
+
             gameState.answered = true;
-            const item = gameState.items[gameState.index];
+            recordStudentAnswer(item, allCorrect, `手寫挑戰賽（答對 ${correctCount}/${totalChars} 字元 · 獲 +${earnedStars} 星）`);
+
             const fb = document.getElementById('game-feedback-banner');
             const heading = document.getElementById('fb-heading');
             const subtext = document.getElementById('fb-subtext');
             const nextBtn = document.getElementById('btn-game-next');
-
-            recordStudentAnswer(item, isCorrect, userAnswer);
-
             fb.classList.remove('hidden', 'bg-emerald-100', 'bg-rose-100');
 
-            if (isCorrect) {
-                gameState.score++;
-                addHeroStars(1);
+            if (earnedStars > 0) {
+                gameState.score += earnedStars;
+                addHeroStars(earnedStars);
                 document.getElementById('game-score-num').textContent = gameState.score;
-                playSfx('win');
+            }
 
+            if (allCorrect) {
+                playSfx('win');
                 fb.classList.add('bg-emerald-100');
-                heading.textContent = '寫啱啦，獲得 +1 粒金牌星';
+                heading.textContent = `全部 ${totalChars} 個字元正確，獲得 +${earnedStars} 粒金牌星！`;
                 heading.className = 'text-lg sm:text-xl font-black text-emerald-900';
-                subtext.textContent = `正確答案：${item.text}`;
+                subtext.textContent = `本題滿分（${earnedStars} / ${totalChars} 星）`;
                 subtext.className = 'text-sm sm:text-base font-bold text-emerald-800 mt-1';
             } else {
                 playSfx('oops');
                 gameState.missedItems.push(item);
-                if (!state.trickyIds.includes(item.id)) {
-                    state.trickyIds.push(item.id);
-                    saveProgress();
-                    document.getElementById('tricky-count-badge').textContent = state.trickyIds.length;
-                }
+
+                const wrongIndices = results
+                    .map((r, i) => (!r.isCorrect ? i : -1))
+                    .filter(i => i !== -1);
+                const existing = new Set(getTrickyCharIndices(item.id));
+                wrongIndices.forEach(i => existing.add(i));
+                state.trickyCharMap[item.id] = Array.from(existing);
+                if (!state.trickyIds.includes(item.id)) state.trickyIds.push(item.id);
+                saveProgress();
+                document.getElementById('tricky-count-badge').textContent = state.trickyIds.length;
 
                 fb.classList.add('bg-rose-100');
-                heading.textContent = '再聽一次粵語發音記住佢：';
+                heading.textContent = `答對 ${correctCount}/${totalChars} 字元，發放 +${earnedStars} 粒金牌星！`;
                 heading.className = 'text-lg sm:text-xl font-black text-rose-900';
-                subtext.innerHTML = `正確寫法：<span class="underline decoration-2 text-ink text-base sm:text-lg">${escapeHtml(item.text)}</span><br><span class="text-xs text-rose-700">（已自動記錄至「儲存紀錄」及「難字急救區」）</span>`;
+                subtext.innerHTML = `未通過單字已自動加入「難字急救區」；請再聽一次粵語發音：<span class="underline decoration-2 text-ink">${escapeHtml(item.text)}</span>`;
                 subtext.className = 'text-sm sm:text-base font-bold text-rose-800 mt-1';
                 speakItem(item.text, 1);
             }
 
             nextBtn.textContent = gameState.index >= gameState.items.length - 1 ? '查看挑戰成績單' : '下一關';
+        }
+
+        function speakCurrentGameItem() {
+            const item = gameState.items[gameState.index];
+            if (item) speakItem(item.text, 1);
         }
 
         function nextGameQuestion() {
@@ -2307,17 +2779,16 @@
             document.getElementById('game-victory-area').classList.remove('hidden');
 
             const total = gameState.items.length;
-            const score = gameState.score;
-            document.getElementById('victory-score').textContent = `${score} / ${total}`;
-            document.getElementById('victory-stars').textContent = `+${score} 星`;
+            const missedCount = gameState.missedItems.length;
+            const passedItemsCount = Math.max(0, total - missedCount);
+            document.getElementById('victory-score').textContent = `${passedItemsCount} / ${total}`;
+            document.getElementById('victory-stars').textContent = `+${gameState.score} 星`;
 
             const praiseEl = document.getElementById('victory-praise');
-            if (score === total) {
-                praiseEl.textContent = '全對通關！子樂表現好似運動健將一樣出色，繼續保持。';
-            } else if (score >= Math.ceil(total * 0.7)) {
-                praiseEl.textContent = '表現唔錯！重練剛才錯嘅題目，好快就可以攞滿分。';
+            if (missedCount === 0) {
+                praiseEl.textContent = `全數 ${total} 題通過！子樂一共賺取 ${gameState.score} 粒金牌星，好似運動健將一樣出色！`;
             } else {
-                praiseEl.textContent = '多聽粵語發音同練習，慢慢就會越嚟越熟，繼續加油。';
+                praiseEl.textContent = `今次賺取 +${gameState.score} 粒金牌星！重練未全對嘅題目，爭取更多星星。`;
             }
 
             const retryBtn = document.getElementById('btn-retry-missed');
@@ -2328,6 +2799,7 @@
             }
         }
 
+        // ==================== 模式 4：儲存紀錄 ====================
         function renderRecordsGateOrContent() {
             const gate = document.getElementById('records-lock-gate');
             const content = document.getElementById('records-unlocked-content');
@@ -2385,9 +2857,9 @@
             let report = `【子樂中文默書學習儲存紀錄】\n`;
             report += `學生：子樂 (小學三年級)\n`;
             report += `累積使用總時間：${totalDurationText}（共登入 ${sessionCount} 次）\n`;
-            report += `答題統計：答對 ${correctLogs.length} 題 / 答錯 ${wrongLogs.length} 題\n`;
+            report += `答題統計：全對 ${correctLogs.length} 題 / 需重練 ${wrongLogs.length} 題\n`;
             if (wrongLogs.length > 0) {
-                report += `最近答錯題目：\n`;
+                report += `最近需重練題目：\n`;
                 wrongLogs.slice(0, 10).forEach((w, i) => {
                     report += `${i + 1}. [${w.timeStr}] ${w.unitName}：${w.text}${w.userAnswer ? '（作答：' + w.userAnswer + '）' : ''}\n`;
                 });
@@ -2429,7 +2901,7 @@
                         <div>
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[11px] font-black px-2 py-0.5 rounded-full border border-ink ${a.isCorrect ? 'bg-emerald-400 text-ink' : 'bg-rose-500 text-white'}">
-                                    ${a.isCorrect ? '答對' : '答錯'}
+                                    ${a.isCorrect ? '全對' : '未全對'}
                                 </span>
                                 <span class="text-[11px] font-black bg-white px-2 py-0.5 rounded-full border border-ink text-slate-700">
                                     ${escapeHtml(a.unitName)}
